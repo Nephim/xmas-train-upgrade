@@ -1,0 +1,122 @@
+# Project Specification: Smart Christmas Train (ESP32-S3 + Svelte 3D Controller)
+
+## 1. Project Overview
+Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a **DRV8833** dual H-bridge driver, and a **1200mAh 1S LiPo** battery. Control the train over **Bluetooth Low Energy (BLE)** from a **Vite + TypeScript + Svelte + Skeleton UI** web app hosted on **Cloudflare Pages** (compatible with Android Chrome, Desktop Chrome/Edge, and iPadOS via the **Bluefy** WebBLE browser). The web app includes a **Three.js 3D Digital Twin** synchronized to live train telemetry.
+
+---
+
+## 2. Hardware & Pinout
+
+### Components
+* **MCU:** Seeed Studio XIAO ESP32-S3 (8MB Flash, 8MB PSRAM, built-in 1S LiPo charger via USB-C)
+* **Motor & Audio Driver:** DRV8833 2-Channel H-Bridge Module (2.7V–10.8V, 1.5A/ch)
+* **Power:** 1S LiPo 3.7V nominal (3.3V empty – 4.2V full), 1200mAh, via JST-PH 2.0mm and mechanical ON/OFF switch
+* **Battery Sense:** 1:1 resistor voltage divider (`100kΩ` + `100kΩ`) from Switched `VBAT+` to `GND`
+* **Actuators:**
+  * Channel A (`AO1`/`AO2`): Brushed 3V DC motor (retain existing EMI capacitor across terminals)
+  * Channel B (`BO1`/`BO2`): Cheap unlabelled speaker with a `22Ω–47Ω` series resistor on `BO1`
+  * Optional Headlight: Hobby LED + `220Ω–330Ω` resistor on `D6` (or hardwired to switched `VBAT+`)
+
+### XIAO ESP32-S3 Pin Mapping
+| XIAO Pin | ESP32-S3 GPIO | Connected To | Function |
+| :--- | :--- | :--- | :--- |
+| `D0` | `GPIO1` | Voltage Divider Midpoint | ADC1 Battery Voltage Sense (`VBAT / 2`) |
+| `D1` | `GPIO2` | DRV8833 `AIN1` | Motor PWM Forward |
+| `D2` | `GPIO3` | DRV8833 `AIN2` | Motor PWM Reverse |
+| `D3` | `GPIO4` | DRV8833 `STBY` | Active-HIGH Driver Enable (LOW = sleep) |
+| `D4` | `GPIO5` | DRV8833 `BIN1` | Audio Class-D PWM (`+` phase) |
+| `D5` | `GPIO6` | DRV8833 `BIN2` | Audio Class-D PWM (`-` phase) |
+| `D6` | `GPIO43` | Optional Headlight LED | Headlight PWM (0–255) |
+
+---
+
+## 3. Firmware Architecture (`/firmware`)
+
+### Stack
+* **Framework:** ESP-IDF (C++17 / FreeRTOS)
+* **BLE Stack:** NimBLE
+* **Storage:** LittleFS partition in 8MB Flash for storing mono `16kHz` 8-bit or 16-bit PCM `.wav` audio clips
+
+### Core & Task Allocation
+* **Core 0 — Real-Time Audio Engine (`audio_task`, high priority):**
+  * Streams active audio clips from LittleFS into a lightweight software mixer (up to 3 simultaneous channels: e.g., 1 speed-modulated chug loop + 2 one-shot SFX like whistle/bell/jingle).
+  * Applies master software volume (`0–100%`).
+  * Outputs complementary high-frequency PWM (`>= 62.5kHz` via LEDC) to `BIN1` / `BIN2`.
+  * When all audio channels are silent, sets `BIN1` & `BIN2` LOW to prevent idle hiss.
+* **Core 1 — Control, Physics & BLE (`control_task` at 50Hz + NimBLE host):**
+  * **Physics Loop (20ms tick):** Smoothly interpolates `currentSpeed` (`-100.0` to `+100.0`) toward `targetSpeed` using the active acceleration profile (`accelRate`, `decelRate`, `curveType`).
+  * **3V Motor Protection:** Reads `vBat` from `GPIO1` (smoothed via moving average). Computes `maxDuty = clamp(3.0 / vBat, 0.5, 1.0)` and scales motor PWM (`20kHz` LEDC on `AIN1`/`AIN2`) so the 3V motor never exceeds 3.0V RMS.
+  * **Driver Sleep (`STBY`):** Drives `GPIO4` HIGH whenever `|currentSpeed| > 0` OR any audio channel is active. Pulls `GPIO4` LOW after 500ms of full idle.
+  * **Dead-Man Switch:** On BLE disconnect, sets `targetSpeed = 0` so the train smoothly brakes to a stop.
+  * **Telemetry:** Broadcasts BLE Notifications at `5Hz` while moving (or `1Hz` when idle).
+
+---
+
+## 4. BLE GATT Protocol Specification
+
+* **Device Name:** `XmasTrain`
+* **Custom Service UUID:** `4fafc201-1fb5-459e-8fcc-c5c9c331914b`
+* **Byte Order:** Little-Endian for all multi-byte integers.
+
+### Characteristics
+
+| Name | UUID | Properties | Payload Format |
+| :--- | :--- | :--- | :--- |
+| **Control** | `beb5483e-36e1-4688-b7f5-ea07361b26a8` | `Write`, `Write No Resp` | **2 bytes:** `[int8 targetSpeed (-100..100), uint8 flags]`<br>`flags` bit 0: `headlightOn (0/1)`, bit 1: `emergencyStop (0/1)` |
+| **Profile** | `1c95d5e3-d8f7-413a-bf3d-7a2e5d7be87e` | `Read`, `Write` | **4 bytes:** `[uint8 accelRate (1..100), uint8 decelRate (1..100), uint8 curveType (0=Linear, 1=EaseInOut, 2=HeavySteam), uint8 maxSpeedCap (20..100)]` |
+| **Audio** | `d8de624e-140f-4a22-8594-e2216b84a5f2` | `Write` | **3 bytes:** `[uint8 command, uint8 clipId, uint8 volume (0..100)]`<br>`command`: `0=SetVolume`, `1=PlayOneShot`, `2=StartLoop`, `3=StopLoop`, `4=StopAll` |
+| **Telemetry** | `a8985fda-51aa-4f19-a777-71cf52abba1e` | `Read`, `Notify` | **6 bytes:** `[int8 currentSpeed (-100..100), uint8 batteryPct (0..100), uint16 batteryMv, uint8 headlightState (0..255), uint8 statusFlags]`<br>`statusFlags` bit 0: `isAudioPlaying`, bit 1: `stbyActive` |
+
+---
+
+## 5. Frontend Architecture (`/web`)
+
+### Stack
+* **Build / Lang:** Vite + TypeScript
+* **UI:** Svelte + Skeleton UI (Tailwind CSS)
+* **3D Engine:** Three.js (or Threlte)
+* **Hosting:** Cloudflare Pages (HTTPS required for Web Bluetooth)
+
+### Core Modules
+1. **`src/lib/ble/trainClient.ts`:**
+   * Wraps `navigator.bluetooth.requestDevice()` filtering by the custom Service UUID.
+   * Exposes reactive Svelte stores (`connectionState`, `telemetry`, `profile`, `volume`).
+   * Throttles throttle-slider writes to max `20Hz` (every 50ms) to avoid saturating the BLE queue, while always sending the final value on release.
+2. **`src/lib/components/TrainCanvas.svelte` (3D Digital Twin):**
+   * Stylized, low-poly procedural Three.js Christmas steam locomotive (no heavy external assets).
+   * Driven strictly by **live BLE `telemetry`**, not local slider state:
+     * Wheel rotation speed & direction bound to `telemetry.currentSpeed`.
+     * Dynamic spotlight / emissive material on front lamp bound to `telemetry.headlightState`.
+     * Particle emitter for steam puffs scaled by speed and acceleration.
+3. **`src/lib/components/ControllerPanel.svelte`:**
+   * Touch-friendly vertical/horizontal throttle slider (`-100` to `+100`) with a dedicated **STOP** button.
+   * Acceleration profile selector (presets: *Heavy Steam*, *Express*, *Instant* + custom sliders).
+   * Soundboard buttons (Whistle, Bell, Chug Toggle, Christmas Jingle) + Master Volume slider.
+   * Top status bar: BLE Connect/Disconnect button, Battery % badge with voltage tooltip (`mV`), and Headlight toggle.
+
+---
+
+## 6. Monorepo Folder Structure
+
+```text
+xmas-train/
+├── SPEC.md
+├── firmware/                  # ESP-IDF C++ project
+│   ├── CMakeLists.txt
+│   ├── partitions.csv         # Custom partition table with LittleFS audio partition
+│   ├── data/                  # .wav audio files flashed to LittleFS
+│   └── main/
+│       ├── main.cpp
+│       ├── pinout.h
+│       ├── ble_server.cpp/.h  # NimBLE GATT service & characteristics
+│       ├── motor_ctrl.cpp/.h  # 50Hz physics loop, 3V cap, DRV8833 LEDC
+│       ├── audio_eng.cpp/.h   # Core 0 LittleFS mixer & Class-D PWM
+│       └── battery.cpp/.h     # ADC1 voltage divider & LiPo % curve
+└── web/                       # Vite + Svelte + TypeScript + Skeleton UI
+    ├── package.json
+    └── src/
+        ├── lib/
+        │   ├── ble/           # WebBLE client & binary protocol encoder/decoder
+        │   ├── stores/        # Reactive train state
+        │   └── components/    # TrainCanvas (Three.js), Throttle, Soundboard, Profiles
+        └── routes/
