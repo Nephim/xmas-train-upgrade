@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { control, decode, encode, presets } from "../src/lib/ble/protocol.ts";
+test("reverse, limits and stop priority", () => {
+  assert.deepEqual([...control(-100, true)], [156, 1]);
+  assert.deepEqual([...control(125, false)], [100, 0]);
+  assert.deepEqual([...control(90, true, true)], [0, 2]);
+});
+test("little endian mV and all flags", () => {
+  assert.deepEqual(
+    decode(
+      Uint8Array.of(240, 75, 160, 15, 255, 15).reduce(
+        (a, v, i) => {
+          a.setUint8(i, v);
+          return a;
+        },
+        new DataView(new ArrayBuffer(6)),
+      ),
+    ),
+    {
+      speed: -16,
+      battery: 75,
+      mv: 4000,
+      lamp: 255,
+      audio: true,
+      awake: true,
+      fault: true,
+      locked: true,
+    },
+  );
+  assert.throws(() => decode(new DataView(new ArrayBuffer(5))));
+});
+test("profile order", () =>
+  assert.deepEqual([...encode(presets["Heavy Steam"])], [30, 50, 2, 80]));

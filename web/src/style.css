@@ -1,0 +1,312 @@
+@import "tailwindcss";
+@import "@skeletonlabs/skeleton";
+@import "@skeletonlabs/skeleton/themes/cerberus";
+:root {
+  color-scheme: dark;
+  font:
+    16px system-ui,
+    sans-serif;
+  background: #081d20;
+  color: #fff4de;
+  --gold: #ffcf80;
+  --line: #335052;
+  --panel: #103033;
+}
+body {
+  color: #fff4de;
+  margin: 0;
+  background: radial-gradient(ellipse at top left, #153c3c, transparent 70%);
+  min-height: 100vh;
+}
+main {
+  color: #fff4de;
+  width: min(1120px, 94%);
+  margin: auto;
+  padding: 28px 0;
+}
+header,
+.brand,
+.tools,
+.row,
+.actions,
+label,
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+header {
+  margin-bottom: 22px;
+}
+.star {
+  font-size: 44px;
+  color: var(--gold);
+}
+h1,
+h2 {
+  font:
+    bold 30px Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: 24px;
+}
+small,
+.tag {
+  font: bold 11px monospace;
+  letter-spacing: 0.11em;
+  color: #a8cdca;
+}
+.brand small,
+output,
+b {
+  color: var(--gold);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-areas: "view drive" "view profile" "sounds profile";
+  gap: 16px;
+}
+section {
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  min-width: 0;
+}
+.view {
+  grid-area: view;
+  background: radial-gradient(ellipse at 60% 75%, #558d97, #163b51 75%);
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  min-height: 335px;
+}
+.view canvas {
+  position: absolute;
+  inset: 0;
+}
+.tag,
+.meter {
+  position: absolute;
+  top: 18px;
+  background: #082026da;
+  border-radius: 12px;
+  padding: 9px 13px;
+}
+.tag {
+  left: 18px;
+  text-transform: uppercase;
+}
+.live {
+  color: #8bf5ba;
+}
+.meter {
+  right: 18px;
+  text-align: right;
+  line-height: 1;
+}
+strong {
+  display: block;
+  font: bold 32px monospace;
+}
+i {
+  font: 16px monospace;
+}
+.drive {
+  grid-area: drive;
+}
+.profiles {
+  grid-area: profile;
+}
+.sounds {
+  grid-area: sounds;
+}
+.btn,
+select {
+  background: #204549;
+  border: 1px solid #416063;
+  border-radius: 11px;
+  min-height: 46px;
+  color: #fff5e0;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn:enabled:hover {
+  filter: brightness(1.17);
+}
+.btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+.primary,
+[aria-pressed="true"] {
+  background: var(--gold);
+  color: #32220f;
+}
+output {
+  font: bold 27px monospace;
+}
+input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--gold);
+  height: 34px;
+  cursor: pointer;
+}
+.slider {
+  height: 44px;
+  margin-top: 12px;
+  touch-action: pan-y;
+}
+.actions,
+.effects,
+.choices {
+  margin: 18px 0 0;
+}
+.actions button,
+.choices button {
+  flex: 1;
+}
+.actions .stop {
+  background: #c33239;
+  border-color: #fc7575;
+  font-size: 19px;
+  color: white;
+  flex: 1.6;
+  min-height: 54px;
+}
+.effects {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.effects button {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 76px;
+}
+b {
+  font: 23px Georgia;
+}
+[aria-pressed="true"] b {
+  color: inherit;
+}
+fieldset {
+  min-width: 0;
+}
+.choices {
+  gap: 6px;
+  margin-bottom: 22px;
+}
+.choices button {
+  padding-inline: 6px;
+  font-size: 13px;
+}
+.choices button:first-child {
+  flex: 1.5;
+}
+label {
+  margin-top: 13px;
+  font-size: 14px;
+  color: #c0dbd6;
+  white-space: nowrap;
+}
+label span {
+  text-align: right;
+  min-width: 38px;
+  font: 14px monospace;
+}
+select {
+  margin-left: auto;
+}
+footer {
+  text-align: center;
+  color: #abcbc6;
+  padding-top: 20px;
+  font-size: 14px;
+}
+a {
+  color: var(--gold);
+}
+[role="alert"] {
+  padding: 14px;
+  background: #71303a;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "view view" "drive profile" "sounds profile";
+  }
+  .tools {
+    gap: 6px;
+  }
+  .effects {
+    gap: 5px;
+  }
+  .btn {
+    padding-inline: 9px;
+  }
+  section {
+    padding: 16px;
+  }
+}
+@media (max-width: 710px) {
+  main {
+    padding-top: 12px;
+    max-width: 530px;
+  }
+  header {
+    flex-direction: column;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .star {
+    font-size: 34px;
+  }
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .view {
+    min-height: clamp(210px, 60vw, 310px);
+  }
+  .meter,
+  .tag {
+    top: 8px;
+    padding: 6px 9px;
+  }
+  .meter {
+    right: 8px;
+  }
+  .tag {
+    left: 8px;
+  }
+  strong {
+    font-size: 20px;
+  }
+  .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .effects button {
+    font-size: 13px;
+  }
+  .actions {
+    margin-top: 10px;
+  }
+}

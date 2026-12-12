@@ -8,3 +8,5 @@ sdkconfig.old
 .local/
 .wrangler/
 *.log
+test-results/
+playwright-report/
