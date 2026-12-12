@@ -2,9 +2,28 @@
 
 **Start with the battery unplugged and USB removed.** This is a proposed circuit for the purchased parts. It has not been powered on a bench. Keep the motor and speaker disconnected through the first checks. Remove the old toy PCB and battery holder from the circuit. Retain the little capacitor across the motor.
 
-[Pin map](pin-map.svg) · [Power and charging](#power-and-charging) · [Breadboard checks](#breadboard-checks) · [Transfer to stripboard](#transfer-to-stripboard)
+[Print both wiring diagrams (A4 landscape)](bench-sheet.pdf) · [Breadboard checks](#breadboard-checks) · [Transfer to stripboard](#transfer-to-stripboard)
 
-![Driver solder side and XIAO top side, each hole labelled with its destination](pin-map.svg)
+**VM is the red board's power input.** Follow battery positive through switch A to VM. Battery negative is the shared ground (GND). The XIAO's 3V3 pin goes only through switch B to D10. A and B are two separate contact pairs on one switch.
+
+## 1. Wire the power first
+
+Look down at the **chip side** of the red board with the yellow component at the top. VM is top left. The two BAT pads in the small box belong to the underside of the same XIAO. For the first meter test, leave the red board disconnected and measure at the loose VM wire.
+
+![Power wiring from battery to XIAO BAT pads and through the switch to VM, with D0 sensing and D10 wake](power.svg)
+
+## 2. Add the controls and loads
+
+Keep all the wires from step 1. Follow each coloured line from hole to hole. The black STBY wire crosses D4 and D5 without connecting to either. Follow the [staged tests](#breadboard-checks) before attaching the speaker or motor.
+
+![Connections between XIAO pins and driver inputs, motor, speaker and optional LED](signals.svg)
+
+## Do I need spare capacitors?
+
+You can test the switch, XIAO and voltage divider with resistors alone. The drawings assume the assembled driver provides its own supply capacitors. Leave the existing motor capacitor in place. It reduces electrical noise at the motor and cannot substitute for the driver's supply filtering.
+
+- **Driver power.** [TI specifies at least 10 µF ceramic between VM and GND](https://www.ti.com/lit/ds/symlink/drv8833.pdf) close to the chip. The [module photo](https://ardustore.dk/wp-content/uploads/2026/03/DRV8833-2-kanals-DC-Motor-Driver-Module-Top.webp) shows fitted components but cannot confirm the circuit or ratings. Ask the seller for the schematic if in doubt. Keep power leads short. If motor start causes resets or supply spikes, stop and check wiring, current and VM filtering before continuing. Extra bulk capacitance depends on the load and wiring.
+- **Battery reading.** Start with just the two equal 100 kΩ resistors. Compare the app reading with a meter before attaching loads. If readings jump or cause false battery lockouts, check connections and consider a 100 nF ceramic from D0 to GND close to the XIAO. [Espressif describes this noise filter and multisampling](https://docs.espressif.com/projects/esp-idf/en/v5.2.1/esp32s3/api-reference/peripherals/adc_calibration.html#minimize-noise). Firmware already averages eight samples.
 
 ## What to gather
 
@@ -14,11 +33,10 @@
 | Red ArduStore DRV8833, two rows of eight | Confirm the labels against the drawing. Headers for breadboarding. |
 | Japcell JCLME103040 and mating JST PH 2.0 mm header | Protected 1S 1200 mAh pack. Mount the 2 mm header on an adapter or insulated pigtail. Breadboard holes are 2.54 mm apart. |
 | Latching **DPST ON/OFF** switch | Two independent circuits with a common lever. Choose contacts rated for DC motor loads and at least 2 A at 5 V DC. A DPDT also works using the two commons and the two throws closed together in RUN. |
-| 100 kΩ 1% × 2 and 100 nF ceramic × 1 | Voltage measurement |
+| 100 kΩ 1% × 2 | Voltage measurement |
 | 10 kΩ × 2 | Pull D10 and STBY low during reset |
 | 47 Ω **1 W** × 1 | In series with the 8 Ω 0.25 W speaker |
 | 330 Ω and optional small warm-white indicator LED | Headlight |
-| 100 µF ≥10 V electrolytic + 100 nF ceramic | Local VM bypass close to the module. Observe electrolytic polarity. |
 | Multimeter, insulated wire, heat shrink, removable load connectors | Use short power leads and strain relief. A current-limited bench supply and scope are useful for first motor tests. |
 
 ## Power and charging
@@ -30,7 +48,6 @@ One switch operates **two electrically separate contacts**. Use continuity mode 
  PACK + ─────────●───────────────── BAT+
                  │
                  └── A IN  o/ o  A OUT ──●── VM on driver
-                                         ├── bypass capacitors to GND
                                          └── R1 (see below)
  PACK − ─────────●───────────────── BAT−
                  └───────────────── driver GND and all GND symbols
@@ -54,7 +71,7 @@ One switch operates **two electrically separate contacts**. Use continuity mode 
 
 ## Signal and load connections
 
-With the **driver's printed back facing you**, top left NC and top right VM, count down each side. The chip-side view is mirrored. Compare the [actual rear photo](https://ardustore.dk/wp-content/uploads/2026/03/DRV8833-2-kanals-DC-Motor-Driver-Module-Bund.webp) and [front photo](https://ardustore.dk/wp-content/uploads/2026/03/DRV8833-2-kanals-DC-Motor-Driver-Module-Top.webp).
+**Back-side reference only.** Flip the driver sideways to read the printed labels. The following table and [solder-side pin map](pin-map.svg) match the [rear photo](https://ardustore.dk/wp-content/uploads/2026/03/DRV8833-2-kanals-DC-Motor-Driver-Module-Bund.webp). VM is now top right. Flip back to the chip side before following the coloured diagrams.
 
 | Row | Left hole | Goes to | Right hole | Goes to |
 |---:|---|---|---|---|
@@ -71,8 +88,7 @@ Check that the GND holes share continuity before wiring. One short, adequately r
 
 ```text
  A OUT / VM ── R1 100 kΩ ──●── R2 100 kΩ ── GND
-                           ├── D0 / GPIO1
-                           └── 100 nF ───── GND
+                           └── D0 / GPIO1
 
  D9 / GPIO8 ── 330 Ω ── LED anode (+) → cathode (flat side) ── GND
 

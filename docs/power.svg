@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="990" viewBox="0 0 1440 990" font-family="Arial,sans-serif">
+<rect x="0" y="0" width="1440" height="990" rx="12" fill="white"/>
+<rect x="24" y="18" width="1392" height="92" rx="12" fill="#103943"/>
+<text x="53" y="60" fill="white" font-size="33" text-anchor="start" font-weight="600">1    Battery, switch and voltage sensing</text>
+<text x="53" y="91" fill="#c2e9df" font-size="20" text-anchor="start" font-weight="600">Both boards face up.  •  A filled dot joins wires.  •  A white gap means wires cross without touching.</text>
+<rect x="318" y="315" width="284" height="440" rx="17" fill="#982b3a"/>
+<text x="460" y="291" fill="#193447" font-size="24" text-anchor="middle" font-weight="600">DRV8833</text>
+<text x="460" y="786" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">Chip facing you · yellow part up</text>
+<circle cx="340" cy="360" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="360" r="8" fill="white"/>
+<text x="361" y="367" fill="white" font-size="20" text-anchor="start" font-weight="600">VM</text>
+<circle cx="340" cy="410" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="410" r="8" fill="#64747c"/>
+<text x="361" y="417" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">NC</text>
+<circle cx="340" cy="460" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="460" r="8" fill="white"/>
+<text x="361" y="467" fill="white" font-size="20" text-anchor="start" font-weight="600">GND</text>
+<circle cx="340" cy="510" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="510" r="8" fill="#64747c"/>
+<text x="361" y="517" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">AO1</text>
+<circle cx="340" cy="560" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="560" r="8" fill="#64747c"/>
+<text x="361" y="567" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">AO2</text>
+<circle cx="340" cy="610" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="610" r="8" fill="#64747c"/>
+<text x="361" y="617" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">BO2</text>
+<circle cx="340" cy="660" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="660" r="8" fill="#64747c"/>
+<text x="361" y="667" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">BO1</text>
+<circle cx="340" cy="710" r="12" fill="#f3d9a8"/>
+<circle cx="340" cy="710" r="8" fill="#64747c"/>
+<text x="361" y="717" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">GND</text>
+<circle cx="580" cy="360" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="360" r="8" fill="#64747c"/>
+<text x="559" y="367" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">NC</text>
+<circle cx="580" cy="410" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="410" r="8" fill="#64747c"/>
+<text x="559" y="417" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">AIN2</text>
+<circle cx="580" cy="460" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="460" r="8" fill="#64747c"/>
+<text x="559" y="467" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">AIN1</text>
+<circle cx="580" cy="510" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="510" r="8" fill="#64747c"/>
+<text x="559" y="517" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">STBY</text>
+<circle cx="580" cy="560" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="560" r="8" fill="#64747c"/>
+<text x="559" y="567" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">BIN1</text>
+<circle cx="580" cy="610" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="610" r="8" fill="#64747c"/>
+<text x="559" y="617" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">BIN2</text>
+<circle cx="580" cy="660" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="660" r="8" fill="#64747c"/>
+<text x="559" y="667" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">NC</text>
+<circle cx="580" cy="710" r="12" fill="#f3d9a8"/>
+<circle cx="580" cy="710" r="8" fill="#64747c"/>
+<text x="559" y="717" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">GND</text>
+<rect x="416" y="332" width="88" height="48" rx="5" fill="#ffcb55"/>
+<rect x="426" y="476" width="68" height="116" rx="6" fill="#3f2733"/>
+<text x="460" y="542" fill="white" font-size="17" text-anchor="middle" font-weight="600">8833</text>
+<rect x="848" y="365" width="284" height="390" rx="17" fill="#095951"/>
+<text x="990" y="341" fill="#193447" font-size="24" text-anchor="middle" font-weight="600">XIAO ESP32-S3</text>
+<text x="990" y="786" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">USB-C at the top</text>
+<circle cx="870" cy="410" r="12" fill="#f3d9a8"/>
+<circle cx="870" cy="410" r="8" fill="white"/>
+<text x="891" y="417" fill="white" font-size="20" text-anchor="start" font-weight="600">D0</text>
+<circle cx="870" cy="460" r="12" fill="#f3d9a8"/>
+<circle cx="870" cy="460" r="8" fill="#64747c"/>
+<text x="891" y="467" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">D1</text>
+<circle cx="870" cy="510" r="12" fill="#f3d9a8"/>
+<circle cx="870" cy="510" r="8" fill="#64747c"/>
+<text x="891" y="517" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">D2</text>
+<circle cx="870" cy="560" r="12" fill="#f3d9a8"/>
+<circle cx="870" cy="560" r="8" fill="#64747c"/>
+<text x="891" y="567" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">D3</text>
+<circle cx="870" cy="610" r="12" fill="#f3d9a8"/>
+<circle cx="870" cy="610" r="8" fill="#64747c"/>
+<text x="891" y="617" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">D4</text>
+<circle cx="870" cy="660" r="12" fill="#f3d9a8"/>
+<circle cx="870" cy="660" r="8" fill="#64747c"/>
+<text x="891" y="667" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">D5</text>
+<circle cx="870" cy="710" r="12" fill="#f3d9a8"/>
+<circle cx="870" cy="710" r="8" fill="#64747c"/>
+<text x="891" y="717" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">D6</text>
+<circle cx="1110" cy="410" r="12" fill="#f3d9a8"/>
+<circle cx="1110" cy="410" r="8" fill="#64747c"/>
+<text x="1089" y="417" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">5V</text>
+<circle cx="1110" cy="460" r="12" fill="#f3d9a8"/>
+<circle cx="1110" cy="460" r="8" fill="white"/>
+<text x="1089" y="467" fill="white" font-size="20" text-anchor="end" font-weight="600">GND</text>
+<circle cx="1110" cy="510" r="12" fill="#f3d9a8"/>
+<circle cx="1110" cy="510" r="8" fill="white"/>
+<text x="1089" y="517" fill="white" font-size="20" text-anchor="end" font-weight="600">3V3</text>
+<circle cx="1110" cy="560" r="12" fill="#f3d9a8"/>
+<circle cx="1110" cy="560" r="8" fill="white"/>
+<text x="1089" y="567" fill="white" font-size="20" text-anchor="end" font-weight="600">D10</text>
+<circle cx="1110" cy="610" r="12" fill="#f3d9a8"/>
+<circle cx="1110" cy="610" r="8" fill="#64747c"/>
+<text x="1089" y="617" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">D9</text>
+<circle cx="1110" cy="660" r="12" fill="#f3d9a8"/>
+<circle cx="1110" cy="660" r="8" fill="#64747c"/>
+<text x="1089" y="667" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">D8</text>
+<circle cx="1110" cy="710" r="12" fill="#f3d9a8"/>
+<circle cx="1110" cy="710" r="8" fill="#64747c"/>
+<text x="1089" y="717" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">D7</text>
+<rect x="938" y="351" width="104" height="52" rx="6" fill="#d7e2e7"/>
+<text x="990" y="384" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">USB-C</text>
+<rect x="947" y="489" width="86" height="142" rx="6" fill="#97bbb5"/>
+<path d="M60 835 H1375" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 835 H1375" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="198" y="817" fill="#193447" font-size="20" text-anchor="start" font-weight="600">GND   /   shared battery negative</text>
+<rect x="530" y="133" width="244" height="126" rx="12" fill="#e3edf2"/>
+<text x="652" y="168" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">Battery via JST</text>
+<text x="597" y="233" fill="#cb3036" font-size="32" text-anchor="middle" font-weight="600">+</text>
+<text x="708" y="233" fill="#193447" font-size="32" text-anchor="middle" font-weight="600">−</text>
+<rect x="870" y="133" width="364" height="126" rx="12" fill="#e2f2eb"/>
+<text x="1052" y="166" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">XIAO underside pads</text>
+<text x="934" y="201" fill="#cb3036" font-size="21" text-anchor="middle" font-weight="600">BAT+</text>
+<text x="1168" y="201" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">BAT−</text>
+<text x="1052" y="245" fill="#193447" font-size="16" text-anchor="middle" font-weight="600">Check polarity on the board</text>
+<path d="M738 216 V278 H1375 V835" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M738 216 V278 H1375 V835" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1168 216 V278" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1168 216 V278" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1168" cy="278" r="7" fill="#193447"/>
+<path d="M1110 460 H1375" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1110 460 H1375" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1375" cy="460" r="7" fill="#193447"/>
+<circle cx="1375" cy="835" r="7" fill="#193447"/>
+<path d="M340 460 H160 V835" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M340 460 H160 V835" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="160" cy="835" r="7" fill="#193447"/>
+<path d="M567 216 H395" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M567 216 H395" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M567 216 V120 H834 V216 H934" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M567 216 V120 H834 V216 H934" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="567" cy="216" r="7" fill="#cb3036"/>
+<circle cx="934" cy="216" r="7" fill="#cb3036"/>
+<circle cx="738" cy="216" r="7" fill="#193447"/>
+<circle cx="1168" cy="216" r="7" fill="#193447"/>
+<path d="M304 216 H240 V360 H340" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304 216 H240 V360 H340" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304 216 L378 184" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304 216 L378 184" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="304" cy="216" r="7" fill="#cb3036"/>
+<circle cx="395" cy="216" r="7" fill="#cb3036"/>
+<text x="350" y="158" fill="#cb3036" font-size="21" text-anchor="middle" font-weight="600">Switch A</text>
+<text x="51" y="318" fill="#cb3036" font-size="21" text-anchor="start" font-weight="600">VM = switched</text>
+<text x="51" y="344" fill="#cb3036" font-size="21" text-anchor="start" font-weight="600">battery +</text>
+<path d="M240 261 H690 V410 H870" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M240 261 H690 V410 H870" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="240" cy="261" r="7" fill="#cb3036"/>
+<rect x="629" y="315" width="122" height="40" rx="6" fill="#cb3036"/>
+<rect x="632" y="318" width="116" height="34" rx="4" fill="#fff6df"/>
+<text x="690" y="342" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">100 kΩ</text>
+<path d="M690 410 V835" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M690 410 V835" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="629" y="716" width="122" height="40" rx="6" fill="#193447"/>
+<rect x="632" y="719" width="116" height="34" rx="4" fill="#fff6df"/>
+<text x="690" y="743" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">100 kΩ</text>
+<circle cx="690" cy="410" r="7" fill="#cb3036"/>
+<circle cx="690" cy="835" r="7" fill="#193447"/>
+<text x="774" y="390" fill="#cb3036" font-size="19" text-anchor="middle" font-weight="600">½ battery</text>
+<path d="M1110 510 H1290 V540" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1110 510 H1290 V540" fill="none" stroke="#007b65" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1290 615 V655 H1200 V560 H1110" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1290 615 V655 H1200 V560 H1110" fill="none" stroke="#007b65" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1290 540 L1323 603" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1290 540 L1323 603" fill="none" stroke="#007b65" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1290" cy="540" r="7" fill="#007b65"/>
+<circle cx="1290" cy="615" r="7" fill="#007b65"/>
+<text x="1287" y="492" fill="#007b65" font-size="21" text-anchor="middle" font-weight="600">Switch B</text>
+<path d="M1200 655 V835" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1200 655 V835" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1200" cy="655" r="7" fill="#007b65"/>
+<circle cx="1200" cy="835" r="7" fill="#193447"/>
+<rect x="1139" y="716" width="122" height="40" rx="6" fill="#193447"/>
+<rect x="1142" y="719" width="116" height="34" rx="4" fill="#fff6df"/>
+<text x="1200" y="743" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">10 kΩ</text>
+<text x="720" y="881" fill="#193447" font-size="23" text-anchor="middle" font-weight="600">A and B use one lever with two separate pairs of contacts. Never join 3V3 to battery +.</text>
+<text x="720" y="920" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">First test with the driver unplugged. In RUN, check D10 ≈ 3.3 V and D0 ≈ half the battery voltage.</text>
+<text x="720" y="957" fill="#cb3036" font-size="20" text-anchor="middle" font-weight="600">Use the assembled driver as shown. Its onboard supply filtering is assumed, not verified.</text>
+</svg>

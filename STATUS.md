@@ -1,5 +1,7 @@
 # Handoff
 
+The [two-page PDF](docs/bench-sheet.pdf) now shows continuous wires with both boards component-side up. Its sources are docs/power.svg and docs/signals.svg. The pin table is a mirrored solder-side reference. The builder has resistors and the existing motor capacitor. Driver supply filtering is assumed onboard and remains unverified. Check D0 against a meter before loaded tests.
+
 **2026-12-12 · Ready for bench validation.** The original brief is preserved in d4ca6e3. Read [README](README.md) for reproduction and [WIRING](docs/WIRING.md) for the purchased parts. No firmware has been flashed and no hardware has been tested. Cloudflare deployment is intentionally deferred.
 
 ## Completed locally

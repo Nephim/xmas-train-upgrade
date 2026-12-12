@@ -6,7 +6,7 @@ A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, sound
 
 ![Controller running in Chrome](docs/controller.png)
 
-[Progress and handoff](STATUS.md) · [Specification and BLE packets](SPEC.md) · [Pin map](docs/pin-map.svg)
+[Power wiring](docs/power.svg) · [Control and load wiring](docs/signals.svg) · [Progress and handoff](STATUS.md) · [Specification and BLE packets](SPEC.md)
 
 ## Firmware
 
