@@ -1,6 +1,6 @@
 # Handoff
 
-The original brief is preserved in d4ca6e3. Review complete. Implementation pending.
+The original brief is preserved in d4ca6e3. Firmware and LittleFS image built on ESP-IDF 5.2.1 for ESP32-S3. Controller and wiring guide in progress. No hardware tested.
 
 ## Engineering decisions
 
