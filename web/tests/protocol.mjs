@@ -8,15 +8,7 @@ test("reverse, limits and stop priority", () => {
 });
 test("little endian mV and all flags", () => {
   assert.deepEqual(
-    decode(
-      Uint8Array.of(240, 75, 160, 15, 255, 15).reduce(
-        (a, v, i) => {
-          a.setUint8(i, v);
-          return a;
-        },
-        new DataView(new ArrayBuffer(6)),
-      ),
-    ),
+    decode(new DataView(Uint8Array.of(240, 75, 160, 15, 255, 15).buffer)),
     {
       speed: -16,
       battery: 75,

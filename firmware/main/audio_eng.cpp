@@ -157,7 +157,7 @@ void audioTask(void *) {
     auto active = []() {
       return voices[0].file || voices[1].file || voices[2].file;
     };
-    while (active() && head - tail < 512) {
+    while (active() && head - tail < (volume ? 512u : 64u)) {
       int mix =
           voices[0].next(50 + pace) + voices[1].next(100) + voices[2].next(100);
       unsigned w = head.load();

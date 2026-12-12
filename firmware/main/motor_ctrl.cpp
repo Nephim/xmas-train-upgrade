@@ -31,6 +31,15 @@ void controlTask(void *) {
   bool fault = true;
   TickType_t last = xTaskGetTickCount();
   for (;;) {
+    if (!gpio_get_level(pin::run)) {
+      mute = true;
+      awake = false;
+      gpio_set_level(pin::wake, 0);
+      for (int i = 0; i < 3; ++i)
+        ledc_stop(mode, ledc_channel_t(i), 0);
+      vTaskDelay(pdMS_TO_TICKS(30));
+      sleepUntilRun();
+    }
     int mv = batteryMv();
     fault = mv < (fault ? 3500 : 3300) || mv > 4250;
     bool lamp;

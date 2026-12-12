@@ -53,10 +53,12 @@ function fail(err: unknown) {
 function update(value: DataView) {
   const t = decode(value);
   lastSeen = performance.now();
-  if (t.fault) {
+  if (t.fault || t.locked) {
     target.set(0);
     lamp.set(false);
     loop.set(false);
+    jobs = [];
+    dirty = !t.fault;
   }
   telemetry.set(t);
 }
