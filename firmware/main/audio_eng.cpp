@@ -164,7 +164,9 @@ void audioTask(void *) {
       ring[w % 1024] = 128 + std::clamp(mix * volume / 25600, -110, 110);
       head = w + 1;
     }
-    playing = !mute && (active() || head != tail);
+    if (!volume)
+      tail = head.load();
+    playing = !mute && volume && (active() || head != tail);
     if (playing && !running) {
       ESP_ERROR_CHECK(esp_timer_start_periodic(clock, 62));
       running = true;

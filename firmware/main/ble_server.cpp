@@ -44,19 +44,9 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
       os_mbuf_copydata(ctx->om, 0, lengths[id], b))
     return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
   if (id == 1) {
-    int speed = int8_t(b[0]);
-    if (b[1] & 2) {
-      state.stop(true);
-      return 0;
-    }
-    if (speed < -100 || speed > 100 || b[1] > 1)
+    if (!state.command(int8_t(b[0]), b[1], state.data.flags & 4,
+                       esp_timer_get_time()))
       return BLE_ATT_ERR_UNLIKELY;
-    if (!state.connected || (state.data.flags & 4) || (!state.armed && speed))
-      return BLE_ATT_ERR_UNLIKELY;
-    state.armed = true;
-    state.target = speed;
-    state.lamp = b[1] & 1;
-    state.lastControl = esp_timer_get_time();
   } else if (id == 2) {
     if (!b[0] || !b[1] || b[0] > 100 || b[1] > 100 || b[2] > 2 || b[3] < 20 ||
         b[3] > 100)

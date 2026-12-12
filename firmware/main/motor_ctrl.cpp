@@ -36,9 +36,7 @@ void controlTask(void *) {
     bool lamp;
     {
       std::lock_guard guard(state.lock);
-      if (fault || !state.connected ||
-          esp_timer_get_time() - state.lastControl > 800000)
-        state.stop(fault);
+      state.watchdog(fault, esp_timer_get_time());
       const auto p = state.profile;
       const int goal = std::clamp(state.target, -int(p.cap), int(p.cap));
       speed = state.emergency

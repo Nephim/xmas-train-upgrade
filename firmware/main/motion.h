@@ -1,6 +1,38 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+
+struct Drive {
+  int target = 0;
+  bool lamp = false, armed = false, emergency = true, connected = false;
+  int64_t lastControl = 0;
+  void stop(bool immediate) {
+    armed = false;
+    target = 0;
+    lamp = false;
+    emergency |= immediate;
+  }
+  void watchdog(bool fault, int64_t now) {
+    if (fault || !connected || now - lastControl >= 800000)
+      stop(fault);
+  }
+  bool command(int speed, int flags, bool fault, int64_t now) {
+    watchdog(fault, now);
+    if (flags & 2) {
+      stop(true);
+      return true;
+    }
+    if (!connected || fault || speed < -100 || speed > 100 || flags > 1 ||
+        (!armed && speed != 0))
+      return false;
+    armed = true;
+    target = speed;
+    lamp = flags & 1;
+    lastControl = now;
+    return true;
+  }
+};
 
 // Rates are percentage points per second. Reverse always visits zero.
 inline float advance(float speed, int target, int accel, int decel, int curve) {

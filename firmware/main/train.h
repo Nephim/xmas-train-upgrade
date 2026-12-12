@@ -2,6 +2,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
+#include "motion.h"
 #include <atomic>
 #include <cstdint>
 #include <mutex>
@@ -21,19 +22,10 @@ struct Telemetry {
 static_assert(sizeof(Profile) == 4 && sizeof(Sound) == 3 &&
               sizeof(Telemetry) == 6);
 
-struct Shared {
+struct Shared : Drive {
   std::mutex lock;
   Profile profile;
   Telemetry data;
-  int target = 0;
-  bool lamp = false, armed = false, emergency = true, connected = false;
-  int64_t lastControl = 0;
-  void stop(bool immediate) {
-    armed = false;
-    target = 0;
-    lamp = false;
-    emergency |= immediate;
-  }
 };
 inline Shared state;
 inline QueueHandle_t sounds;
