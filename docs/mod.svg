@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="990" viewBox="0 0 1440 990" font-family="Arial,sans-serif">
 <rect x="0" y="0" width="1440" height="990" rx="12" fill="white"/>
 <rect x="24" y="18" width="1392" height="92" rx="12" fill="#103943"/>
-<text x="53" y="60" fill="white" font-size="33" text-anchor="start" font-weight="600">Train modification   /   Reuse the original wiring</text>
+<text x="53" y="60" fill="white" font-size="33" text-anchor="start" font-weight="600">1   /   Original wires inside the train</text>
 <text x="53" y="91" fill="#c2e9df" font-size="20" text-anchor="start" font-weight="600">Remove the AA cells and unplug USB and the pack. Label the five original board wires before disconnecting them.</text>
-<text x="53" y="157" fill="#193447" font-size="26" text-anchor="start" font-weight="600">1   At the old AA compartment</text>
+<text x="53" y="157" fill="#193447" font-size="26" text-anchor="start" font-weight="600">Reuse the AA compartment leads</text>
 <rect x="50" y="191" width="218" height="162" rx="12" fill="#e3edf2"/>
 <text x="159" y="227" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">Japcell via JST</text>
 <text x="158" y="263" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">No AA cells</text>
@@ -37,7 +37,7 @@
 <text x="1172" y="303" fill="#cb3036" font-size="20" text-anchor="start" font-weight="600">Wire 1</text>
 <text x="1172" y="362" fill="#193447" font-size="20" text-anchor="start" font-weight="600">Wire 2</text>
 <rect x="44" y="391" width="1352" height="398" rx="12" fill="#f3f6f7"/>
-<text x="68" y="430" fill="#193447" font-size="26" text-anchor="start" font-weight="600">2   Move the five wires from the old board</text>
+<text x="68" y="430" fill="#193447" font-size="26" text-anchor="start" font-weight="600">Wire destinations   /   Solder motor last</text>
 <text x="1020" y="428" fill="#193447" font-size="22" text-anchor="start" font-weight="600">New connections</text>
 <circle cx="88" cy="476" r="17" fill="#cb3036"/>
 <text x="88" y="482" fill="white" font-size="17" text-anchor="middle" font-weight="600">1</text>
@@ -92,8 +92,8 @@
 <text x="1020" y="758" fill="#af520c" font-size="22" text-anchor="start" font-weight="600">AO2</text>
 <rect x="483" y="732" width="425" height="38" rx="12" fill="#ffe9c2"/>
 <text x="696" y="758" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">Free from ground • run a separate wire</text>
-<text x="53" y="834" fill="#193447" font-size="26" text-anchor="start" font-weight="600">3   Separate the motor and lamp</text>
+<text x="53" y="834" fill="#193447" font-size="26" text-anchor="start" font-weight="600">Before soldering the motor</text>
 <text x="53" y="875" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Keep the capacitor across the motor. Leave the bulb return on ground. Insulate its former motor-side wire.</text>
 <text x="53" y="914" fill="#cb3036" font-size="21" text-anchor="start" font-weight="600">Before connecting AO1 and AO2, check that neither motor lead has continuity to ground or the lamp.</text>
-<text x="53" y="953" fill="#193447" font-size="20" text-anchor="start" font-weight="600">The old control board stays disconnected. See the complete drawing for the connections between the new boards.</text>
+<text x="53" y="953" fill="#193447" font-size="20" text-anchor="start" font-weight="600">Keep the shell open. Use page 2 for the final circuit and page 3 for the installation order.</text>
 </svg>

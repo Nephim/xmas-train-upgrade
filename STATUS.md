@@ -1,8 +1,8 @@
 # Handoff
 
-The [two-page PDF](docs/bench-sheet.pdf) maps the five original PCB wires and the isolated motor return, then shows the entire circuit. Sources are docs/mod.svg and docs/complete.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
+The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-12 · Ready for bench validation.** The original brief is preserved in d4ca6e3. Read [README](README.md) for reproduction and [WIRING](docs/WIRING.md) for the purchased parts. No firmware has been flashed and no hardware has been tested. Cloudflare deployment is intentionally deferred.
+**2026-12-12 · Ready for direct installation.** The original brief is preserved in d4ca6e3. Read [README](README.md) for reproduction and [WIRING](docs/WIRING.md) for the installation order. No firmware has been flashed and no hardware has been tested. Cloudflare deployment is intentionally deferred.
 
 ## Completed locally
 
@@ -13,16 +13,16 @@ The [two-page PDF](docs/bench-sheet.pdf) maps the five original PCB wires and th
 
 ## Next session
 
-Flash the current firmware before testing. Verify the original power switch and JST polarity, check the isolated motor leads, and compare D0 with a meter before attaching loads. Update this log with readings after each step.
+Build the permanent wiring in the open train. Start by labelling the original wires and checking shell clearance. Flash at step 4, test power, add the driver, then the speaker and finally the motor. Update this log with readings after each step.
 
-| Bench milestone | Evidence still needed |
+| Installation milestone | Evidence still needed |
 |---|---|
 | Power | JST polarity, VM and D0 in both switch positions, VM decay, BLE wake time, charge LED and standby current |
 | Driver | Actual chip marking, STBY polarity, measured motor resistance, startup and loaded current, thermals |
 | Original bulb | Presumed incandescent. Keep ground, insulate feed. Determine operating voltage and current before selecting a series resistor. D9 and the app lamp feature are for an optional LED only. |
 | Sound | Verify complementary 62.5 kHz outputs and idle low, listen for dropouts under BLE load, check resistor and speaker temperature |
 | Control | Test real phone pairing, STOP, disconnect, hidden tab, low battery with bench supply, reconnect and reversal |
-| Finish | Check Chrome/Edge, Android and Bluefy separately, transfer to stripboard, repeat the electrical tests |
+| Finish | Check Chrome/Edge, Android and Bluefy separately. Photograph routing, secure and insulate the assembly, check battery clearance and retest after closing the shell. |
 
 ## Engineering decisions
 

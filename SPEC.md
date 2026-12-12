@@ -1,6 +1,7 @@
 # Project Specification: Smart Christmas Train (ESP32-S3 + Svelte 3D Controller)
 
-> **Revision 2 — implementation amendments take precedence over the original brief below.**
+> **Revision 3 — implementation amendments take precedence over the original brief below.**
+> Install the final wiring directly in the open train. Check each stage before connecting the next load. Use the [installation checklist](docs/install.svg).
 > Use [the wiring guide](docs/WIRING.md) for assembly and [STATUS](STATUS.md) for validation.
 >
 > * USB-C charging in OFF is required. The protected Japcell pack stays wired to BAT pads upstream of the original positive switch. The switch feeds VM and the D0 divider. OFF selects periodic light sleep before BLE startup. D10 is unused. Charge status uses the onboard red LED.
@@ -20,7 +21,7 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
 
 ### Components
 * **MCU:** Seeed Studio XIAO ESP32-S3 (8MB Flash, 8MB PSRAM, built-in 1S LiPo charger via USB-C)
-* **Motor & Audio Driver:** ArduStore DRV8833 module. Confirm the package and current limits on the bench.
+* **Motor & Audio Driver:** ArduStore DRV8833 module. Confirm the package and current limits before connecting the motor.
 * **Power:** 1S LiPo 3.7V nominal (3.3V empty – 4.2V full), 1200mAh, via JST-PH 2.0mm and mechanical ON/OFF switch
 * **Battery Sense:** 1:1 resistor voltage divider (`100kΩ` + `100kΩ`) from Switched `VBAT+` to `GND`
 * **Actuators:**
@@ -56,7 +57,7 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
   * When all audio channels are silent, sets `BIN1` & `BIN2` LOW to prevent idle hiss.
 * **Core 1 — Control, Physics & BLE (`control_task` at 50Hz + NimBLE host):**
   * **Physics Loop (20ms tick):** Smoothly interpolates `currentSpeed` (`-100.0` to `+100.0`) toward `targetSpeed` using the active acceleration profile (`accelRate`, `decelRate`, `curveType`).
-  * **3V motor limit:** Read GPIO1 with an eight-sample moving average. Use 20 kHz LEDC on AIN1/AIN2 with a fixed maximum duty of 500/1024. Bench verification is required.
+  * **3V motor limit:** Read GPIO1 with an eight-sample moving average. Use 20 kHz LEDC on AIN1/AIN2 with a fixed maximum duty of 500/1024. Verify current and temperature with the shell open.
   * **Driver Sleep (`STBY`):** Drives `GPIO4` HIGH whenever `|currentSpeed| > 0` OR any audio channel is active. Pulls `GPIO4` LOW after 500ms of full idle.
   * **Dead-Man Switch:** On BLE disconnect, sets `targetSpeed = 0` so the train smoothly brakes to a stop.
   * **Telemetry:** Broadcasts BLE Notifications at `5Hz` while moving (or `1Hz` when idle).

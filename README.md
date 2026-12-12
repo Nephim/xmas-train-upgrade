@@ -2,7 +2,7 @@
 
 A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, soundboard and live 3D locomotive. The controller communicates directly with the train. No cloud backend is required.
 
-**Start with the [wiring guide](docs/WIRING.md) and [two-page printable bench sheet](docs/bench-sheet.pdf).** Firmware and web builds pass. Physical operation is awaiting bench tests.
+**Start with the [direct installation guide](docs/WIRING.md#installation-order) and [three-page printable guide](docs/bench-sheet.pdf).** Wire the final assembly with the shell open. The [checklist](docs/install.svg) covers each power-up. Firmware and web builds pass. Physical operation is awaiting in-train tests.
 
 ![Controller running in Chrome](docs/controller.png)
 
@@ -10,7 +10,7 @@ A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, sound
 
 ## Firmware
 
-Use ESP-IDF **5.2.1** with ESP32-S3 tools and an 8 MB XIAO ESP32-S3. Open an ESP-IDF terminal at the repository root. Flash with the antenna attached and pack and loads unplugged. For a USB-only standby test temporarily ground D0, then remove the jumper. Expect no BLE in standby.
+Use ESP-IDF **5.2.1** with ESP32-S3 tools and an 8 MB XIAO ESP32-S3. Open an ESP-IDF terminal at the repository root. Flash at installation step 4 with the shell open, antenna attached, D0 divider wired and power switch OFF. Unplug the battery and leave the driver and loads disconnected. Expect no BLE in standby.
 
 ```sh
 cd firmware

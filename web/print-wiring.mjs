@@ -1,8 +1,8 @@
-// From web/, run node print-wiring.mjs after editing either SVG.
+// From web/, run node print-wiring.mjs after editing the installation sheets.
 import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-const sheets = ["mod", "complete"].map((file) =>
+const sheets = ["mod", "complete", "install"].map((file) =>
   readFileSync(`../docs/${file}.svg`, "utf8"),
 );
 const browser = await chromium.launch({ channel: "chrome" });
@@ -26,7 +26,7 @@ try {
     printBackground: true,
   });
   const pages = pdf.toString("latin1").match(/\/Type \/Page\b/g);
-  if (pages?.length !== 2) throw Error("Expected two A4 sheets");
+  if (pages?.length !== sheets.length) throw Error("Expected one A4 page per sheet");
 } finally {
   await browser.close();
 }

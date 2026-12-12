@@ -1,8 +1,22 @@
-# Retrofit the original train
+# Install the controller directly in the train
 
-[Print both drawings](bench-sheet.pdf) · [Modification only](mod.svg) · [Complete circuit](complete.svg) · [Testing](#breadboard-checks)
+[Print the drawings and checklist](bench-sheet.pdf) · [Original wires](mod.svg) · [Complete circuit](complete.svg) · [Installation order](#installation-order)
 
-**One switch, the original one.** It already interrupts battery positive. That switched wire powers the red board at VM. Two equal resistors let the XIAO see the same voltage at half scale on D0. The separate switch contact and D10 wire in the earlier design are gone. Flash the revised firmware first.
+**Solder the final wiring with the train open.** Use short insulated wires between the boards. If it helps secure the resistors, use a small piece of your Veroboard for the permanent joints. The diagrams show electrical connections. Choose mounting positions after checking the actual space inside the shell.
+
+**Before every soldering step, unplug USB and disconnect the JST pack.** OFF still leaves the XIAO battery pads live. Keep the pack out of the chassis while soldering, cutting or drilling. Leave the speaker and motor wires individually insulated until their test stages.
+
+## Installation order
+
+1. **Photograph and label.** Remove all AAs. Label the five original leads by function using [the wire map](#what-changes-inside-the-train). Check the original switch with power removed. Disconnect the old board. Separate the motor, ground and lamp wires as described below.
+2. **Check the fit.** With the pack unplugged, try the boards and battery in their final positions. Check that the shell closes without pressing on the pouch. Leave room for the USB plug, antenna, JST, BOOT and RESET. Turn the wheels by hand and check clearance at gears, axles and screws. Mark which side faces up and where the wires will run. Remove the pack.
+3. **Make the permanent low-power connections.** Solder short insulated leads to the XIAO underside BAT pads before fixing it down. Wire the original switch, shared negative and two 100 kΩ resistors per [Power and charging](#power-and-charging). Keep the driver disconnected for now. If using stripboard, check the copper side for unintended shared strips and verify every cut with a meter. Insulate exposed joints. Use short power and ground wires separate from the D0 sense wire.
+4. **Flash and check power.** With the JST unplugged and the switch OFF, [flash the XIAO](../README.md#firmware) using USB. Disconnect USB. Confirm JST polarity and check for shorts with the pack disconnected. Connect the pack with the train open, using a clear, stable position away from exposed joints. In RUN, measure the switched wire and D0 against GND. Expect pack voltage and half that voltage respectively (3.80 V and 1.90 V, for example). Compare BLE mV with a meter. Investigate differences over 100 mV before continuing. In OFF both readings should fall toward zero and BLE should disconnect. Check charging in OFF. Unplug USB and the battery.
+5. **Add the driver with no loads.** Solder VM, GND, the five control wires and the 10 kΩ STBY pulldown per the [complete circuit](#complete-circuit). Keep AO1, AO2, BO1 and BO2 empty. Check for bridges between pads. Power up and test with BLE. STBY should go high during a drive command and low after about 500 ms idle. Check STOP and OFF. Disconnect power.
+6. **Connect the speaker only.** Use [the series resistor](#original-lamp-and-speaker). Keep it clear of the battery and plastic. Try a short whistle at 10% volume. Stop if anything heats up, resets or sounds distorted. The switching carrier can heat components even at low volume. Disconnect power.
+7. **Solder the motor last.** Before joining wires 3 and 6 to AO1 and AO2, repeat the isolation checks below. Measure winding resistance at several rotor positions, subtract probe resistance and divide 4.23 V by the lowest resistance for a rough peak-current estimate. Check [the limits](#electrical-limits-and-evidence) before proceeding. If the estimate approaches them or the measurement is uncertain, establish the startup current with a current-limited supply before running on the pack. Never connect that supply alongside the pack or USB. Twist the motor pair away from D0 and the antenna.
+8. **Test with the shell open.** Secure the train with wheels clear. Start at neutral. Check short runs in both directions, STOP, disconnect and switch OFF. Stop immediately for humming without rotation, heat or resets. If forward runs backwards, disconnect power and swap AO1 and AO2. Check startup and running current before a brief loaded trial. STOP removes drive and the wheels can coast.
+9. **Close the train.** Disconnect power, secure the boards and insulate the copper side and every splice. Restrain the wires so no joint takes strain. Keep the pack away from solder points, screws, resistor heat and moving parts. Photograph the final routing, reconnect the pack with the switch OFF, and close without pinching wires. Repeat the wheels-raised checks before track use. Record results in [STATUS](../STATUS.md).
 
 ## What changes inside the train
 
@@ -11,8 +25,8 @@
 1. **Remove all AAs, unplug the pack and USB, and photograph the old wiring.** Label the five PCB wires by function. The colours in the drawings are a key, not a prediction of the toy's colours. Trace with continuity mode while unpowered. Disconnect the original PCB completely.
 2. **Reuse the AA compartment's outgoing wires.** Identify the old pack ends, avoiding the links between individual cells. Disconnect the leads from exposed AA contacts and join them to the JST breakout with insulated joints. Disable the AA contacts so nobody can insert cells in parallel with the LiPo. Keep the existing positive switch in line. Check that the switch and wires can handle the load.
 3. **At the motor, keep the capacitor across its two lugs.** Desolder the non-motor wires rather than cutting the capacitor. If the motor lug joined battery negative to the lamp return, reconnect those ground wires to each other in an insulated joint away from the motor. Take the lamp feed off the other motor lug and insulate it separately. The motor must now be electrically separate from both ground and the lamp.
-4. **Reuse the five board leads.** Switched positive goes to VM and the top of the divider. Common negative goes to both boards' GND. The old motor wire goes to AO1. Speaker + goes via the series resistor to BO1 and speaker − to BO2. Insulate any unused wires.
-5. **Add one isolated return from the freed motor lug to AO2.** Reuse a spare length of wire if available. Check with the driver disconnected that each motor lead has no continuity to ground, battery positive or either lamp wire. Expect low resistance between the motor leads themselves. The [driver reverses which terminal is positive](https://www.ti.com/lit/ds/symlink/drv8833.pdf). A shared negative would short one drive direction.
+4. **Label the destinations for later soldering.** Switched positive goes to VM and the top of the divider. Common negative goes to both boards' GND. The old motor wire goes to AO1. Speaker + goes via the series resistor to BO1 and speaker − to BO2. Insulate any unused wires.
+5. **Prepare one isolated return from the freed motor lug for AO2.** Reuse a spare length of wire if available. Check with the driver disconnected that each motor lead has no continuity to ground, battery positive or either lamp wire. Expect low resistance between the motor leads themselves. The [driver reverses which terminal is positive](https://www.ti.com/lit/ds/symlink/drv8833.pdf). A shared negative would short one drive direction.
 
 ## Complete circuit
 
@@ -24,14 +38,12 @@ Both boards are shown component-side up. On the red driver the yellow component 
 
 - Split JST positive **before the switch** to XIAO BAT+ and the original switch input. Connect JST negative to BAT− and the shared ground. This allows USB-C charging with the switch off.
 - Split the **switched positive** to VM and one 100 kΩ resistor. Join its other end to D0 and a second 100 kΩ resistor to ground. Never connect VM directly to D0. Use a matched pair, ideally 1%. Connect 10 kΩ from STBY to ground.
-- OFF cuts driver power. After the switched voltage falls, firmware disarms and returns to a standby loop. It briefly wakes about every half second to read D0 before starting BLE. This uses some battery power. Unplug JST for storage or soldering. Confirm the actual standby current and turn-off delay on the bench.
+- OFF cuts driver power. After the switched voltage falls, firmware disarms and returns to a standby loop. It briefly wakes about every half second to read D0 before starting BLE. This uses some battery power. Unplug JST for storage or soldering. Confirm the actual standby current and turn-off delay with the shell open.
 - RUN powers the driver and enables detection of a valid pack voltage. The firmware still requires neutral before movement. A rapid OFF/ON before the rail discharges may go undetected. Press STOP and let the train stop before switching off. Wait for BLE to disconnect before restarting.
 
 [Seeed's battery diagram](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#battery-usage) shows the underside. BAT− is nearer USB and BAT+ farther away on the specified XIAO. Confirm against your board. Measure polarity at the JST breakout before connecting it to the XIAO. A positive meter reading with red probe on the planned + terminal confirms orientation. Never use resistance or continuity mode on a connected battery. Keep the XIAO 5V pin empty.
 
-
-**Charge indication.** Route light from the onboard red LED through clear plastic fibre to a front window. Seeed describes red during charging and off at completion. Leave the original bulb separate. Remove USB before RUN. Charge under supervision on a nonflammable surface within the pack's 0–45 °C charging range. Stop using a hot, swollen or damaged pack.
-
+**Charge indication.** Keep the onboard red LED visible if the shell allows. Seeed describes red during charging and off at completion. Leave the original bulb separate. Remove USB before RUN. Charge under supervision on a nonflammable surface within the pack's 0–45 °C charging range. Stop using a hot, swollen or damaged pack.
 
 ## Original lamp and speaker
 
@@ -47,7 +59,6 @@ You can test the switch, XIAO and voltage divider with resistors alone. The draw
 
 - **Driver power.** [TI specifies at least 10 µF ceramic between VM and GND](https://www.ti.com/lit/ds/symlink/drv8833.pdf) close to the chip. The [module photo](https://ardustore.dk/wp-content/uploads/2026/03/DRV8833-2-kanals-DC-Motor-Driver-Module-Top.webp) shows fitted components but cannot confirm the circuit or ratings. Ask the seller for the schematic if in doubt. Keep power leads short. If motor start causes resets or supply spikes, stop and check wiring, current and VM filtering before continuing. Extra bulk capacitance depends on the load and wiring.
 - **Battery reading.** Start with just the two equal 100 kΩ resistors. Compare the app reading with a meter before attaching loads. If readings jump or cause false battery lockouts, check connections and consider a 100 nF ceramic from D0 to GND close to the XIAO. [Espressif describes this noise filter and multisampling](https://docs.espressif.com/projects/esp-idf/en/v5.2.1/esp32s3/api-reference/peripherals/adc_calibration.html#minimize-noise). Firmware already averages eight samples.
-
 
 ## Signal and load connections
 
@@ -80,23 +91,9 @@ Check that the GND holes share continuity before wiring. One short, adequately r
 
 **Both motor leads and both speaker leads float.** Never tie a bridge output to GND, VM, another channel or a grounded scope clip. Use a differential probe or measure both outputs relative to circuit ground and subtract channels. Swap AO1/AO2 with power removed if forward goes backwards.
 
-## Breadboard checks
-
-1. **Dry fit.** Put each module across its own centre gap with separate numbered rows. Many split power rails have a break halfway along. Label GND, pack + and switched VM separately. Keep battery and motor current off solderless breadboard contacts using separate power leads and a terminal block. Test for shorts with all sources out.
-2. **Flash the bare XIAO** following the [build guide](../README.md#firmware). Ground D0 temporarily for USB-only standby. Remove this jumper before connecting the divider.
-3. **Check switch and divider first.** Leave driver, speaker and motor out. Connect JST after verifying polarity. In RUN expect VM ≈ pack voltage, D0 ≈ half VM (e.g. 1.90 V for 3.80 V). In OFF expect VM and D0 to decay to zero. Check USB charging in OFF and remove USB before RUN.
-4. **Logic only.** Disconnect power, add just the driver, then reconnect. Compare BLE mV with a meter. Investigate discrepancies over 100 mV before continuing. Drive inhibits below 3.30 V or above 4.25 V and needs at least 3.50 V for recovery. A near-empty or missing pack can prevent operation. STBY should be low at rest, high during commands and low after 500 ms idle.
-5. **Audio only.** Power down, attach the speaker through its resistor. Try whistle at 10% volume first. Check for heating, clicks, idle hiss and reset. The switching carrier can heat components even at low software volume. At 4.2 V across an ideal 55 Ω series load, the speaker estimate is 47 mW and resistor estimate 274 mW. Verify on the bench.
-6. **Motor last.** Measure unpowered winding resistance at several rotor positions, subtract probe resistance and estimate initial current conservatively with 4.2 V divided by the lowest resistance. Verify startup and running current with a current-limited supply, battery and USB disconnected, wheels lifted. Avoid prolonged stall. If the estimate approaches component limits, stop and establish the real ratings before using the pack. Check direction, coast, STOP, browser disconnect and switch OFF. A stationary humming motor needs immediate STOP.
-7. **Loaded trial.** Only after current and temperature checks, run briefly under supervision. Log results in [STATUS](../STATUS.md). Keep the switch accessible. STOP removes drive and the wheels can coast.
-
 ## Electrical limits and evidence
 
 - The [seller](https://ardustore.dk/produkt/drv8833-2-kanals-dc-motor-driver-module) describes STBY high to enable. The stock photo appears to read DRV8833. [TI's package table and electrical limits](https://www.ti.com/lit/ds/symlink/drv8833.pdf) distinguish DRV8833 (PWP, 1.5 A RMS per bridge under specified conditions) from 8833PW (PW, 0.5 A RMS). Confirm your marking and cooling. The breakout's sustainable current is unknown. Use 0.5 A as a conservative initial screening limit, never assume 2 A continuous.
 - [Japcell data sheet, pages 4–5](https://www.batteribyen.dk/media/blfa_file/Japcell_103040-1200mAh_datasheet.pdf) specifies protection circuitry, 4.20 ± 0.03 V charge endpoint and 1C maximum discharge. **1.2 A total** includes controller, speaker and motor. Pack protection is a last resort.
 - At full command the 20 kHz motor duty is 500/1024. Ideal rectangular-pulse RMS at 4.23 V is 2.96 V. Motor inductance, freewheel voltage, the existing capacitor and mechanical load change the actual waveform and heating. There is no current or stall sensor. Check the real motor before increasing duty.
 - D2 is a [strapping pin](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html) and D6 is serial TX. Standby uses [ESP-IDF timer wakeup](https://docs.espressif.com/projects/esp-idf/en/v5.2.1/esp32s3/api-reference/system/sleep_modes.html) and the existing D0 divider.
-
-## Transfer to stripboard
-
-Photograph the working prototype. Mark the copper direction and both pin 1 corners on paper. Plan separate tracks for pack +, VM, 3V3 and ground. Cut tracks between opposing header rows where needed and verify every cut and adjacent track with a meter. Socket both boards. Twist the motor pair and route it away from D0 and the antenna. Insulate copper and JST terminals, strain-relieve cables and keep solder points and screws away from the pouch. Repeat the checks above before closing the train.
