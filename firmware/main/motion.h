@@ -1,4 +1,14 @@
 #pragma once
+// Battery readings are already scaled back to pack mV. Drive has tighter limits.
+inline bool supplyPresent(int mv) { return mv >= 3000 && mv <= 4300; }
+
+struct SwitchMonitor {
+  int absentTicks = 0;
+  bool off(int mv) {
+    absentTicks = supplyPresent(mv) ? 0 : absentTicks + 1;
+    return absentTicks >= 10;
+  }
+};
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

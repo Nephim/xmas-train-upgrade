@@ -1,6 +1,13 @@
 #include "../main/motion.h"
 #include <cassert>
 int main() {
+  assert(!supplyPresent(0) && !supplyPresent(2999));
+  assert(supplyPresent(3000) && supplyPresent(4230) && !supplyPresent(4301));
+  SwitchMonitor power;
+  for (int i=0;i<9;++i) assert(!power.off(0));
+  assert(!power.off(3800));
+  for (int i=0;i<9;++i) assert(!power.off(0));
+  assert(power.off(0));
   Drive d;
   d.connected=true;
   assert(!d.command(30,0,false,0));

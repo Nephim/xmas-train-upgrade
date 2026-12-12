@@ -30,17 +30,18 @@ void controlTask(void *) {
   int idle = 0, ticks = 0;
   bool fault = true;
   TickType_t last = xTaskGetTickCount();
+  SwitchMonitor power;
   for (;;) {
-    if (!gpio_get_level(pin::run)) {
+    int mv = batteryMv();
+    if (power.off(mv)) {
       mute = true;
       awake = false;
       gpio_set_level(pin::wake, 0);
       for (int i = 0; i < 3; ++i)
         ledc_stop(mode, ledc_channel_t(i), 0);
       vTaskDelay(pdMS_TO_TICKS(30));
-      sleepUntilRun();
+      returnToStandby();
     }
-    int mv = batteryMv();
     fault = mv < (fault ? 3500 : 3300) || mv > 4250;
     bool lamp;
     {

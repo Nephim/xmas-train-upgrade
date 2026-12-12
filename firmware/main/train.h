@@ -32,7 +32,7 @@ inline QueueHandle_t sounds;
 inline std::atomic<bool> playing{false}, awake{false}, mute{true};
 inline std::atomic<int> pace{0};
 void setupBattery();
-[[noreturn]] void sleepUntilRun();
+[[noreturn]] void returnToStandby();
 int batteryMv();
 int percentage(int mv);
 void startBle();
