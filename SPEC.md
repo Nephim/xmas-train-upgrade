@@ -1,5 +1,16 @@
 # Project Specification: Smart Christmas Train (ESP32-S3 + Svelte 3D Controller)
 
+> **Revision 1 — implementation amendments take precedence over the original brief below.**
+> Use [the wiring guide](docs/WIRING.md) for assembly and [STATUS](STATUS.md) for validation.
+>
+> * USB-C charging in OFF is required. The protected Japcell pack stays wired to BAT pads. DPST pole A switches VM and sense, pole B switches 3V3 to D10/GPIO9 with a 10 kΩ external pulldown. OFF selects deep sleep. Charge status uses the onboard red LED.
+>
+> * Reverse moves to D8/GPIO7 and lamp to D9/GPIO8. D3 controls verified active-high enable (nSLEEP). Use a 47 Ω, 1 W series resistor for initial audio tests after checking the speaker.
+> * Motor PWM peaks at 500/1024 on a 4.2 V maximum pack. The original 3/V rule is an average voltage approximation and the RMS guarantee is withdrawn. ADC faults and low battery inhibit drive.
+> * App repeats control every 250 ms. Start with zero, including after STOP or timeout. STOP cuts drive on the next 20 ms tick. Disconnect or 800 ms of silence ramps down at 250 points/s. No active braking.
+> * Telemetry flag bits 2 and 3 mean battery inhibit and awaiting neutral. Clip IDs 1–4 are whistle, bell, chug, jingle. Every audio packet also sets volume. Rates are percentage points per second before curve scaling. Instant is the fastest linear preset (one second for 0–100).
+> * No persistent settings or user authentication. Use under supervision. Browser and hardware compatibility remain test targets.
+
 ## 1. Project Overview
 Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a **DRV8833** dual H-bridge driver, and a **1200mAh 1S LiPo** battery. Control the train over **Bluetooth Low Energy (BLE)** from a **Vite + TypeScript + Svelte + Skeleton UI** web app hosted on **Cloudflare Pages** (compatible with Android Chrome, Desktop Chrome/Edge, and iPadOS via the **Bluefy** WebBLE browser). The web app includes a **Three.js 3D Digital Twin** synchronized to live train telemetry.
 
@@ -9,24 +20,25 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
 
 ### Components
 * **MCU:** Seeed Studio XIAO ESP32-S3 (8MB Flash, 8MB PSRAM, built-in 1S LiPo charger via USB-C)
-* **Motor & Audio Driver:** DRV8833 2-Channel H-Bridge Module (2.7V–10.8V, 1.5A/ch)
+* **Motor & Audio Driver:** ArduStore DRV8833 module. Confirm the package and current limits on the bench.
 * **Power:** 1S LiPo 3.7V nominal (3.3V empty – 4.2V full), 1200mAh, via JST-PH 2.0mm and mechanical ON/OFF switch
 * **Battery Sense:** 1:1 resistor voltage divider (`100kΩ` + `100kΩ`) from Switched `VBAT+` to `GND`
 * **Actuators:**
   * Channel A (`AO1`/`AO2`): Brushed 3V DC motor (retain existing EMI capacitor across terminals)
-  * Channel B (`BO1`/`BO2`): Cheap unlabelled speaker with a `22Ω–47Ω` series resistor on `BO1`
-  * Optional Headlight: Hobby LED + `220Ω–330Ω` resistor on `D6` (or hardwired to switched `VBAT+`)
+  * Channel B (`BO1`/`BO2`): 8 Ω 0.25 W speaker with 47 Ω 1 W series resistor on BO1
+  * Optional Headlight: LED with 330 Ω resistor on D9
 
 ### XIAO ESP32-S3 Pin Mapping
 | XIAO Pin | ESP32-S3 GPIO | Connected To | Function |
 | :--- | :--- | :--- | :--- |
 | `D0` | `GPIO1` | Voltage Divider Midpoint | ADC1 Battery Voltage Sense (`VBAT / 2`) |
 | `D1` | `GPIO2` | DRV8833 `AIN1` | Motor PWM Forward |
-| `D2` | `GPIO3` | DRV8833 `AIN2` | Motor PWM Reverse |
+| `D8` | `GPIO7` | DRV8833 `AIN2` | Motor PWM Reverse |
 | `D3` | `GPIO4` | DRV8833 `STBY` | Active-HIGH Driver Enable (LOW = sleep) |
 | `D4` | `GPIO5` | DRV8833 `BIN1` | Audio Class-D PWM (`+` phase) |
 | `D5` | `GPIO6` | DRV8833 `BIN2` | Audio Class-D PWM (`-` phase) |
-| `D6` | `GPIO43` | Optional Headlight LED | Headlight PWM (0–255) |
+| `D9` | `GPIO8` | Optional Headlight LED | Headlight PWM (on/off) |
+| `D10` | `GPIO9` | RUN switch pole B, 10 kΩ pulldown | HIGH wakes, LOW sleeps |
 
 ---
 
@@ -45,7 +57,7 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
   * When all audio channels are silent, sets `BIN1` & `BIN2` LOW to prevent idle hiss.
 * **Core 1 — Control, Physics & BLE (`control_task` at 50Hz + NimBLE host):**
   * **Physics Loop (20ms tick):** Smoothly interpolates `currentSpeed` (`-100.0` to `+100.0`) toward `targetSpeed` using the active acceleration profile (`accelRate`, `decelRate`, `curveType`).
-  * **3V Motor Protection:** Reads `vBat` from `GPIO1` (smoothed via moving average). Computes `maxDuty = clamp(3.0 / vBat, 0.5, 1.0)` and scales motor PWM (`20kHz` LEDC on `AIN1`/`AIN2`) so the 3V motor never exceeds 3.0V RMS.
+  * **3V motor limit:** Read GPIO1 with an eight-sample moving average. Use 20 kHz LEDC on AIN1/AIN2 with a fixed maximum duty of 500/1024. Bench verification is required.
   * **Driver Sleep (`STBY`):** Drives `GPIO4` HIGH whenever `|currentSpeed| > 0` OR any audio channel is active. Pulls `GPIO4` LOW after 500ms of full idle.
   * **Dead-Man Switch:** On BLE disconnect, sets `targetSpeed = 0` so the train smoothly brakes to a stop.
   * **Telemetry:** Broadcasts BLE Notifications at `5Hz` while moving (or `1Hz` when idle).

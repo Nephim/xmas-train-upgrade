@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="940" viewBox="0 0 1160 940">
+<style>text{font-family:Arial,sans-serif;font-size:20px;fill:#14323b}.h{font-size:27px;font-weight:bold}.b{font-weight:bold}.pad{fill:white;font-weight:bold}.small{font-size:17px}</style>
+<rect width="100%" height="100%" fill="#f3f6f4"/>
+<text x="40" y="52" class="h">01   ArduStore DRV8833   /   Solder side facing you</text>
+<text x="40" y="86">Chip faces the table. Read NC at upper left and VM at upper right. Circles are solder holes.</text>
+<rect x="425" y="124" width="310" height="425" rx="14" fill="#a32332"/>
+<path d="M456 158h-103" stroke="#aab4b4" stroke-width="4"/>
+<circle cx="456" cy="158" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="165" text-anchor="start" class="pad">NC</text>
+<text x="339" y="165" text-anchor="end" class="b">Leave open</text>
+<path d="M704 158h103" stroke="#d0293f" stroke-width="4"/>
+<circle cx="704" cy="158" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="165" text-anchor="end" class="pad">VM</text>
+<text x="821" y="165" text-anchor="start" class="b">Switched pack +</text>
+<path d="M456 209h-103" stroke="#008476" stroke-width="4"/>
+<circle cx="456" cy="209" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="216" text-anchor="start" class="pad">AIN2</text>
+<text x="339" y="216" text-anchor="end" class="b">D8  ·  GPIO7</text>
+<path d="M704 209h103" stroke="#aab4b4" stroke-width="4"/>
+<circle cx="704" cy="209" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="216" text-anchor="end" class="pad">NC</text>
+<text x="821" y="216" text-anchor="start" class="b">Leave open</text>
+<path d="M456 260h-103" stroke="#008476" stroke-width="4"/>
+<circle cx="456" cy="260" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="267" text-anchor="start" class="pad">AIN1</text>
+<text x="339" y="267" text-anchor="end" class="b">D1  ·  GPIO2</text>
+<path d="M704 260h103" stroke="#24353f" stroke-width="4"/>
+<circle cx="704" cy="260" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="267" text-anchor="end" class="pad">GND</text>
+<text x="821" y="267" text-anchor="start" class="b">Common ground</text>
+<path d="M456 311h-103" stroke="#008476" stroke-width="4"/>
+<circle cx="456" cy="311" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="318" text-anchor="start" class="pad">STBY</text>
+<text x="339" y="318" text-anchor="end" class="b">D3  ·  GPIO4</text>
+<path d="M704 311h103" stroke="#b26910" stroke-width="4"/>
+<circle cx="704" cy="311" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="318" text-anchor="end" class="pad">AO1</text>
+<text x="821" y="318" text-anchor="start" class="b">Motor lead 1</text>
+<path d="M456 362h-103" stroke="#008476" stroke-width="4"/>
+<circle cx="456" cy="362" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="369" text-anchor="start" class="pad">BIN1</text>
+<text x="339" y="369" text-anchor="end" class="b">D4  ·  GPIO5</text>
+<path d="M704 362h103" stroke="#b26910" stroke-width="4"/>
+<circle cx="704" cy="362" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="369" text-anchor="end" class="pad">AO2</text>
+<text x="821" y="369" text-anchor="start" class="b">Motor lead 2</text>
+<path d="M456 413h-103" stroke="#008476" stroke-width="4"/>
+<circle cx="456" cy="413" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="420" text-anchor="start" class="pad">BIN2</text>
+<text x="339" y="420" text-anchor="end" class="b">D5  ·  GPIO6</text>
+<path d="M704 413h103" stroke="#864cb1" stroke-width="4"/>
+<circle cx="704" cy="413" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="420" text-anchor="end" class="pad">BO2</text>
+<text x="821" y="420" text-anchor="start" class="b">Speaker −</text>
+<path d="M456 464h-103" stroke="#aab4b4" stroke-width="4"/>
+<circle cx="456" cy="464" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="471" text-anchor="start" class="pad">NC</text>
+<text x="339" y="471" text-anchor="end" class="b">Leave open</text>
+<path d="M704 464h103" stroke="#864cb1" stroke-width="4"/>
+<circle cx="704" cy="464" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="471" text-anchor="end" class="pad">BO1</text>
+<text x="821" y="471" text-anchor="start" class="b">47 Ω  1 W  →  Speaker +</text>
+<path d="M456 515h-103" stroke="#24353f" stroke-width="4"/>
+<circle cx="456" cy="515" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="482" y="522" text-anchor="start" class="pad">GND</text>
+<text x="339" y="522" text-anchor="end" class="b">Ground (same net)</text>
+<path d="M704 515h103" stroke="#24353f" stroke-width="4"/>
+<circle cx="704" cy="515" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
+<text x="678" y="522" text-anchor="end" class="pad">GND</text>
+<text x="821" y="522" text-anchor="start" class="b">Ground (same net)</text>
+<text x="40" y="600" class="h">02   XIAO ESP32-S3   /   Component side facing you</text>
+<rect x="425" y="646" width="310" height="261" rx="16" fill="#0b584e"/>
+<rect x="517" y="627" width="126" height="49" rx="6" fill="#bfced1"/>
+<text x="580" y="659" text-anchor="middle" class="b">USB-C</text>
+<text x="403" y="703" text-anchor="end">Divider midpoint</text><text x="440" y="703" class="pad">D0</text>
+<text x="716" y="703" text-anchor="end" class="pad">5V</text><text x="755" y="703">Unused</text>
+<text x="403" y="734" text-anchor="end">AIN1</text><text x="440" y="734" class="pad">D1</text>
+<text x="716" y="734" text-anchor="end" class="pad">GND</text><text x="755" y="734">Common ground</text>
+<text x="403" y="765" text-anchor="end">Unused</text><text x="440" y="765" class="pad">D2</text>
+<text x="716" y="765" text-anchor="end" class="pad">3V3</text><text x="755" y="765">Switch pole B input</text>
+<text x="403" y="796" text-anchor="end">STBY</text><text x="440" y="796" class="pad">D3</text>
+<text x="716" y="796" text-anchor="end" class="pad">D10</text><text x="755" y="796">Pole B out + 10 kΩ to ground</text>
+<text x="403" y="827" text-anchor="end">BIN1</text><text x="440" y="827" class="pad">D4</text>
+<text x="716" y="827" text-anchor="end" class="pad">D9</text><text x="755" y="827">330 Ω  →  LED +</text>
+<text x="403" y="858" text-anchor="end">BIN2</text><text x="440" y="858" class="pad">D5</text>
+<text x="716" y="858" text-anchor="end" class="pad">D8</text><text x="755" y="858">AIN2</text>
+<text x="403" y="889" text-anchor="end">Unused</text><text x="440" y="889" class="pad">D6</text>
+<text x="716" y="889" text-anchor="end" class="pad">D7</text><text x="755" y="889">Unused</text>
+</svg>
