@@ -1,11 +1,11 @@
 # Project Specification: Smart Christmas Train (ESP32-S3 + Svelte 3D Controller)
 
-> **Revision 1 — implementation amendments take precedence over the original brief below.**
+> **Revision 2 — implementation amendments take precedence over the original brief below.**
 > Use [the wiring guide](docs/WIRING.md) for assembly and [STATUS](STATUS.md) for validation.
 >
-> * USB-C charging in OFF is required. The protected Japcell pack stays wired to BAT pads. DPST pole A switches VM and sense, pole B switches 3V3 to D10/GPIO9 with a 10 kΩ external pulldown. OFF selects deep sleep. Charge status uses the onboard red LED.
+> * USB-C charging in OFF is required. The protected Japcell pack stays wired to BAT pads upstream of the original positive switch. The switch feeds VM and the D0 divider. OFF selects periodic light sleep before BLE startup. D10 is unused. Charge status uses the onboard red LED.
 >
-> * Reverse moves to D8/GPIO7 and lamp to D9/GPIO8. D3 controls verified active-high enable (nSLEEP). Use a 47 Ω, 1 W series resistor for initial audio tests after checking the speaker.
+> * Reverse moves to D8/GPIO7. D9/GPIO8 is an optional low-current LED output only. Leave the stock bulb feed insulated until rated. D3 controls active-high enable (nSLEEP). Use a 47 Ω, 1 W series resistor for initial audio tests after checking the speaker.
 > * Motor PWM peaks at 500/1024 on a 4.2 V maximum pack. The original 3/V rule is an average voltage approximation and the RMS guarantee is withdrawn. ADC faults and low battery inhibit drive.
 > * App repeats control every 250 ms. Start with zero, including after STOP or timeout. STOP cuts drive on the next 20 ms tick. Disconnect or 800 ms of silence ramps down at 250 points/s. No active braking.
 > * Telemetry flag bits 2 and 3 mean battery inhibit and awaiting neutral. Clip IDs 1–4 are whistle, bell, chug, jingle. Every audio packet also sets volume. Rates are percentage points per second before curve scaling. Instant is the fastest linear preset (one second for 0–100).
@@ -38,7 +38,6 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
 | `D4` | `GPIO5` | DRV8833 `BIN1` | Audio Class-D PWM (`+` phase) |
 | `D5` | `GPIO6` | DRV8833 `BIN2` | Audio Class-D PWM (`-` phase) |
 | `D9` | `GPIO8` | Optional Headlight LED | Headlight PWM (on/off) |
-| `D10` | `GPIO9` | RUN switch pole B, 10 kΩ pulldown | HIGH wakes, LOW sleeps |
 
 ---
 

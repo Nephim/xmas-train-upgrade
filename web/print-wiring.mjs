@@ -2,7 +2,7 @@
 import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-const sheets = ["power", "signals"].map((file) =>
+const sheets = ["mod", "complete"].map((file) =>
   readFileSync(`../docs/${file}.svg`, "utf8"),
 );
 const browser = await chromium.launch({ channel: "chrome" });

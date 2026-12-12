@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="990" viewBox="0 0 1440 990" font-family="Arial,sans-serif">
 <rect x="0" y="0" width="1440" height="990" rx="12" fill="white"/>
 <rect x="24" y="18" width="1392" height="92" rx="12" fill="#103943"/>
-<text x="53" y="60" fill="white" font-size="33" text-anchor="start" font-weight="600">2    Control wires, motor, speaker and lamp</text>
-<text x="53" y="91" fill="#c2e9df" font-size="20" text-anchor="start" font-weight="600">Both boards face up.  •  A filled dot joins wires.  •  A white gap means wires cross without touching.</text>
+<text x="53" y="60" fill="white" font-size="33" text-anchor="start" font-weight="600">Complete train   /   One original power switch</text>
+<text x="53" y="91" fill="#c2e9df" font-size="20" text-anchor="start" font-weight="600">Both boards face up. A dot joins wires. A white gap means wires cross without touching.</text>
 <rect x="318" y="315" width="284" height="440" rx="17" fill="#982b3a"/>
 <text x="460" y="291" fill="#193447" font-size="24" text-anchor="middle" font-weight="600">DRV8833</text>
 <text x="460" y="786" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">Chip facing you · yellow part up</text>
 <circle cx="340" cy="360" r="12" fill="#f3d9a8"/>
-<circle cx="340" cy="360" r="8" fill="#64747c"/>
-<text x="361" y="367" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">VM</text>
+<circle cx="340" cy="360" r="8" fill="white"/>
+<text x="361" y="367" fill="white" font-size="20" text-anchor="start" font-weight="600">VM</text>
 <circle cx="340" cy="410" r="12" fill="#f3d9a8"/>
 <circle cx="340" cy="410" r="8" fill="#64747c"/>
 <text x="361" y="417" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">NC</text>
@@ -28,8 +28,8 @@
 <circle cx="340" cy="660" r="8" fill="white"/>
 <text x="361" y="667" fill="white" font-size="20" text-anchor="start" font-weight="600">BO1</text>
 <circle cx="340" cy="710" r="12" fill="#f3d9a8"/>
-<circle cx="340" cy="710" r="8" fill="#64747c"/>
-<text x="361" y="717" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">GND</text>
+<circle cx="340" cy="710" r="8" fill="white"/>
+<text x="361" y="717" fill="white" font-size="20" text-anchor="start" font-weight="600">GND</text>
 <circle cx="580" cy="360" r="12" fill="#f3d9a8"/>
 <circle cx="580" cy="360" r="8" fill="#64747c"/>
 <text x="559" y="367" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">NC</text>
@@ -61,8 +61,8 @@
 <text x="990" y="341" fill="#193447" font-size="24" text-anchor="middle" font-weight="600">XIAO ESP32-S3</text>
 <text x="990" y="786" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">USB-C at the top</text>
 <circle cx="870" cy="410" r="12" fill="#f3d9a8"/>
-<circle cx="870" cy="410" r="8" fill="#64747c"/>
-<text x="891" y="417" fill="#cad3d9" font-size="20" text-anchor="start" font-weight="600">D0</text>
+<circle cx="870" cy="410" r="8" fill="white"/>
+<text x="891" y="417" fill="white" font-size="20" text-anchor="start" font-weight="600">D0</text>
 <circle cx="870" cy="460" r="12" fill="#f3d9a8"/>
 <circle cx="870" cy="460" r="8" fill="white"/>
 <text x="891" y="467" fill="white" font-size="20" text-anchor="start" font-weight="600">D1</text>
@@ -85,8 +85,8 @@
 <circle cx="1110" cy="410" r="8" fill="#64747c"/>
 <text x="1089" y="417" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">5V</text>
 <circle cx="1110" cy="460" r="12" fill="#f3d9a8"/>
-<circle cx="1110" cy="460" r="8" fill="#64747c"/>
-<text x="1089" y="467" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">GND</text>
+<circle cx="1110" cy="460" r="8" fill="white"/>
+<text x="1089" y="467" fill="white" font-size="20" text-anchor="end" font-weight="600">GND</text>
 <circle cx="1110" cy="510" r="12" fill="#f3d9a8"/>
 <circle cx="1110" cy="510" r="8" fill="#64747c"/>
 <text x="1089" y="517" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">3V3</text>
@@ -94,8 +94,8 @@
 <circle cx="1110" cy="560" r="8" fill="#64747c"/>
 <text x="1089" y="567" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">D10</text>
 <circle cx="1110" cy="610" r="12" fill="#f3d9a8"/>
-<circle cx="1110" cy="610" r="8" fill="white"/>
-<text x="1089" y="617" fill="white" font-size="20" text-anchor="end" font-weight="600">D9</text>
+<circle cx="1110" cy="610" r="8" fill="#64747c"/>
+<text x="1089" y="617" fill="#cad3d9" font-size="20" text-anchor="end" font-weight="600">D9</text>
 <circle cx="1110" cy="660" r="12" fill="#f3d9a8"/>
 <circle cx="1110" cy="660" r="8" fill="white"/>
 <text x="1089" y="667" fill="white" font-size="20" text-anchor="end" font-weight="600">D8</text>
@@ -107,10 +107,62 @@
 <rect x="947" y="489" width="86" height="142" rx="6" fill="#97bbb5"/>
 <path d="M60 835 H1375" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M60 835 H1375" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="198" y="817" fill="#193447" font-size="20" text-anchor="start" font-weight="600">GND   /   shared battery negative</text>
-<path d="M580 410 H690 V193 H1195 V660 H1110" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M580 410 H690 V193 H1195 V660 H1110" fill="none" stroke="#8044ad" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="938" y="175" fill="#8044ad" font-size="21" text-anchor="middle" font-weight="600">D8 → AIN2   /   reverse</text>
+<text x="407" y="817" fill="#193447" font-size="20" text-anchor="start" font-weight="600">GND   /   shared battery negative</text>
+<rect x="530" y="133" width="244" height="126" rx="12" fill="#e3edf2"/>
+<text x="652" y="168" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">Battery via JST</text>
+<text x="597" y="233" fill="#cb3036" font-size="32" text-anchor="middle" font-weight="600">+</text>
+<text x="708" y="233" fill="#193447" font-size="32" text-anchor="middle" font-weight="600">−</text>
+<rect x="870" y="133" width="364" height="126" rx="12" fill="#e2f2eb"/>
+<text x="1052" y="166" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">XIAO underside pads</text>
+<text x="934" y="201" fill="#cb3036" font-size="21" text-anchor="middle" font-weight="600">BAT+</text>
+<text x="1168" y="201" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">BAT−</text>
+<text x="1052" y="245" fill="#193447" font-size="16" text-anchor="middle" font-weight="600">Check polarity on the board</text>
+<path d="M738 216 V278 H1375 V835" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M738 216 V278 H1375 V835" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1168 216 V278" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1168 216 V278" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1168" cy="278" r="7" fill="#193447"/>
+<path d="M1110 460 H1375" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1110 460 H1375" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1375" cy="460" r="7" fill="#193447"/>
+<circle cx="1375" cy="835" r="7" fill="#193447"/>
+<path d="M340 710 H309 V835" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M340 710 H309 V835" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="309" cy="835" r="7" fill="#193447"/>
+<path d="M567 216 H395" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M567 216 H395" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M567 216 V120 H834 V216 H934 V216" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M567 216 V120 H834 V216 H934 V216" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="567" cy="216" r="7" fill="#cb3036"/>
+<circle cx="934" cy="216" r="7" fill="#cb3036"/>
+<circle cx="738" cy="216" r="7" fill="#193447"/>
+<circle cx="1168" cy="216" r="7" fill="#193447"/>
+<path d="M304 216 H240 V360 H340" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304 216 H240 V360 H340" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304 216 L378 184" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304 216 L378 184" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="304" cy="216" r="7" fill="#cb3036"/>
+<circle cx="395" cy="216" r="7" fill="#cb3036"/>
+<text x="350" y="158" fill="#cb3036" font-size="21" text-anchor="middle" font-weight="600">Original ON / OFF</text>
+<text x="51" y="318" fill="#cb3036" font-size="21" text-anchor="start" font-weight="600">VM = switched</text>
+<text x="51" y="344" fill="#cb3036" font-size="21" text-anchor="start" font-weight="600">battery +</text>
+<path d="M240 261 H678 V410 H870" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M240 261 H678 V410 H870" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="240" cy="261" r="7" fill="#cb3036"/>
+<rect x="630" y="333" width="96" height="40" rx="6" fill="#cb3036"/>
+<rect x="633" y="336" width="90" height="34" rx="4" fill="#fff6df"/>
+<text x="678" y="360" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">100 kΩ</text>
+<path d="M788 410 V278" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M788 410 V278" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="740" y="333" width="96" height="40" rx="6" fill="#193447"/>
+<rect x="743" y="336" width="90" height="34" rx="4" fill="#fff6df"/>
+<text x="788" y="360" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">100 kΩ</text>
+<circle cx="788" cy="410" r="7" fill="#cb3036"/>
+<circle cx="788" cy="278" r="7" fill="#193447"/>
+<text x="737" y="396" fill="#cb3036" font-size="16" text-anchor="middle" font-weight="600">½ pack</text>
+<path d="M580 410 H622 V299 H1195 V660 H1110" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M580 410 H622 V299 H1195 V660 H1110" fill="none" stroke="#8044ad" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1249" y="361" fill="#8044ad" font-size="18" text-anchor="middle" font-weight="600">Reverse</text>
 <path d="M580 460 H870" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M580 460 H870" fill="none" stroke="#205cca" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="725" y="447" fill="#205cca" font-size="18" text-anchor="middle" font-weight="600">D1 → AIN1</text>
@@ -127,7 +179,7 @@
 <text x="758" y="752" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">10 kΩ</text>
 <circle cx="758" cy="835" r="7" fill="#193447"/>
 <circle cx="758" cy="560" r="7" fill="#007b65"/>
-<text x="757" y="541" fill="#007b65" font-size="18" text-anchor="middle" font-weight="600">D3 → STBY</text>
+<text x="756" y="541" fill="#007b65" font-size="18" text-anchor="middle" font-weight="600">D3 → STBY</text>
 <text x="686" y="598" fill="#af520c" font-size="18" text-anchor="middle" font-weight="600">D4</text>
 <text x="686" y="649" fill="#8044ad" font-size="18" text-anchor="middle" font-weight="600">D5</text>
 <rect x="43" y="435" width="170" height="158" rx="12" fill="#deebf3"/>
@@ -138,8 +190,8 @@
 <path d="M213 510 H340" fill="none" stroke="#205cca" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M213 560 H340" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M213 560 H340" fill="none" stroke="#af520c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="128" y="372" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">Keep its existing</text>
-<text x="128" y="396" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">capacitor in place</text>
+<text x="124" y="389" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">Keep motor</text>
+<text x="124" y="413" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">capacitor</text>
 <rect x="43" y="621" width="129" height="132" rx="12" fill="#f0e5f7"/>
 <text x="117" y="651" fill="#193447" font-size="17" text-anchor="middle" font-weight="600">Speaker</text>
 <text x="117" y="679" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">8 Ω</text>
@@ -152,19 +204,17 @@
 <rect x="170" y="681" width="122" height="40" rx="6" fill="#8044ad"/>
 <rect x="173" y="684" width="116" height="34" rx="4" fill="#fff6df"/>
 <text x="231" y="708" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">47 Ω  1 W</text>
-<path d="M1110 610 H1300 V682" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1110 610 H1300 V682" fill="none" stroke="#007b65" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="1239" y="620" width="122" height="40" rx="6" fill="#007b65"/>
-<rect x="1242" y="623" width="116" height="34" rx="4" fill="#fff6df"/>
-<text x="1300" y="647" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">330 Ω</text>
+<path d="M1300 601 V682" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1300 601 V682" fill="none" stroke="#af520c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1285" y="575" width="30" height="38" rx="4" fill="#193447"/>
 <path d="M1300 743 V835" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1300 743 V835" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="1300" cy="835" r="7" fill="#193447"/>
 <rect x="1240" y="682" width="120" height="61" rx="12" fill="#ffe9a7"/>
-<text x="1300" y="705" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">+   LED</text>
-<text x="1300" y="732" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">−   flat</text>
-<text x="1290" y="573" fill="#007b65" font-size="18" text-anchor="middle" font-weight="600">Optional lamp</text>
-<text x="720" y="881" fill="#193447" font-size="23" text-anchor="middle" font-weight="600">Keep the power connections from page 1. Connect the bottom line to the same GND.</text>
-<text x="720" y="922" fill="#cb3036" font-size="21" text-anchor="middle" font-weight="600">Connect each load between its own two outputs. Neither motor nor speaker lead goes to ground.</text>
-<text x="720" y="960" fill="#193447" font-size="20" text-anchor="middle" font-weight="600">Unplug USB and the battery before changing wires. Connect the motor last, with the wheels raised.</text>
+<text x="1300" y="718" fill="#193447" font-size="20" text-anchor="middle" font-weight="600">Bulb</text>
+<text x="1287" y="524" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">Free end</text>
+<text x="1287" y="549" fill="#af520c" font-size="18" text-anchor="middle" font-weight="600">Insulate</text>
+<text x="720" y="881" fill="#193447" font-size="22" text-anchor="middle" font-weight="600">Pack + goes to BAT+ before the switch. The original switched wire powers VM and the voltage divider.</text>
+<text x="720" y="921" fill="#cb3036" font-size="21" text-anchor="middle" font-weight="600">Isolate both motor wires from ground and the lamp. No AA cells. D10, 3V3 and 5V stay empty.</text>
+<text x="720" y="960" fill="#193447" font-size="20" text-anchor="middle" font-weight="600">Leave D9 empty. Keep the lamp return on ground and insulate the former motor-side lamp lead.</text>
 </svg>

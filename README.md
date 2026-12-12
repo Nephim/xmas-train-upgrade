@@ -6,11 +6,11 @@ A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, sound
 
 ![Controller running in Chrome](docs/controller.png)
 
-[Power wiring](docs/power.svg) · [Control and load wiring](docs/signals.svg) · [Progress and handoff](STATUS.md) · [Specification and BLE packets](SPEC.md)
+[Original train modifications](docs/mod.svg) · [Complete wiring](docs/complete.svg) · [Progress and handoff](STATUS.md) · [Specification and BLE packets](SPEC.md)
 
 ## Firmware
 
-Use ESP-IDF **5.2.1** with ESP32-S3 tools and an 8 MB XIAO ESP32-S3. Open an ESP-IDF terminal at the repository root. Start with the bare board, the antenna attached and the pack and loads disconnected. For the first USB-only run, jumper D10 to 3V3 and ground D0 to simulate a missing battery. Remove both temporary connections before assembly.
+Use ESP-IDF **5.2.1** with ESP32-S3 tools and an 8 MB XIAO ESP32-S3. Open an ESP-IDF terminal at the repository root. Flash with the antenna attached and pack and loads unplugged. For a USB-only standby test temporarily ground D0, then remove the jumper. Expect no BLE in standby.
 
 ```sh
 cd firmware
@@ -19,7 +19,7 @@ idf.py build
 idf.py -p COM7 flash monitor
 ```
 
-Replace COM7 with the actual USB serial port. A full flash writes the bootloader, partition table, program and LittleFS audio. If the board sleeps and the port disappears, hold BOOT, tap RESET and release BOOT to enter download mode. A low D10 selects sleep. The firmware expects the [two-pole RUN switch](docs/WIRING.md#power-and-charging).
+Replace COM7 with the actual USB serial port. A full flash writes the bootloader, partition table, program and LittleFS audio. If the board sleeps and the port disappears, hold BOOT, tap RESET and release BOOT to enter download mode. The [original switch](docs/WIRING.md#power-and-charging) feeds the D0 divider. Leave D10 empty. Earlier firmware that used D10 needs reflashing.
 
 The first build fetches joltwallet/littlefs. The audio partition uses the ESP-IDF 5.2 spiffs subtype and is mounted by label as LittleFS. The four WAVs are committed. Regenerate with `node generate.mjs` inside firmware. Replacements need the same filenames and canonical 44-byte PCM headers, 16 kHz mono, unsigned 8-bit or signed little-endian 16-bit. Build and flash again after changes.
 

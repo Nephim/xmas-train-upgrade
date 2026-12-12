@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="990" viewBox="0 0 1440 990" font-family="Arial,sans-serif">
+<rect x="0" y="0" width="1440" height="990" rx="12" fill="white"/>
+<rect x="24" y="18" width="1392" height="92" rx="12" fill="#103943"/>
+<text x="53" y="60" fill="white" font-size="33" text-anchor="start" font-weight="600">Train modification   /   Reuse the original wiring</text>
+<text x="53" y="91" fill="#c2e9df" font-size="20" text-anchor="start" font-weight="600">Remove the AA cells and unplug USB and the pack. Label the five original board wires before disconnecting them.</text>
+<text x="53" y="157" fill="#193447" font-size="26" text-anchor="start" font-weight="600">1   At the old AA compartment</text>
+<rect x="50" y="191" width="218" height="162" rx="12" fill="#e3edf2"/>
+<text x="159" y="227" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">Japcell via JST</text>
+<text x="158" y="263" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">No AA cells</text>
+<text x="239" y="302" fill="#cb3036" font-size="26" text-anchor="middle" font-weight="600">+</text>
+<text x="239" y="340" fill="#193447" font-size="26" text-anchor="middle" font-weight="600">−</text>
+<path d="M268 295 H658" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M268 295 H658" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M268 333 H1370" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M268 333 H1370" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 295 V212 H1070" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 295 V212 H1070" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="410" cy="295" r="7" fill="#cb3036"/>
+<rect x="1070" y="178" width="302" height="70" rx="12" fill="#e1f3ea"/>
+<text x="1221" y="205" fill="#193447" font-size="21" text-anchor="middle" font-weight="600">XIAO BAT+ and BAT−</text>
+<text x="1221" y="230" fill="#193447" font-size="16" text-anchor="middle" font-weight="600">Underside charging pads</text>
+<path d="M1370 333 V213" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1370 333 V213" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1070" cy="212" r="7" fill="#cb3036"/>
+<circle cx="1370" cy="213" r="7" fill="#193447"/>
+<circle cx="1370" cy="333" r="7" fill="#193447"/>
+<text x="479" y="283" fill="#cb3036" font-size="18" text-anchor="middle" font-weight="600">Old AA + joint</text>
+<text x="457" y="360" fill="#193447" font-size="18" text-anchor="middle" font-weight="600">Old AA − joint  /  ground</text>
+<path d="M658 295 L737 266" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M658 295 L737 266" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="658" cy="295" r="7" fill="#cb3036"/>
+<circle cx="759" cy="295" r="7" fill="#cb3036"/>
+<path d="M759 295 H1147" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M759 295 H1147" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="759" cy="295" r="7" fill="#cb3036"/>
+<text x="708" y="250" fill="#cb3036" font-size="19" text-anchor="middle" font-weight="600">Keep power switch</text>
+<text x="1172" y="303" fill="#cb3036" font-size="20" text-anchor="start" font-weight="600">Wire 1</text>
+<text x="1172" y="362" fill="#193447" font-size="20" text-anchor="start" font-weight="600">Wire 2</text>
+<rect x="44" y="391" width="1352" height="398" rx="12" fill="#f3f6f7"/>
+<text x="68" y="430" fill="#193447" font-size="26" text-anchor="start" font-weight="600">2   Move the five wires from the old board</text>
+<text x="1020" y="428" fill="#193447" font-size="22" text-anchor="start" font-weight="600">New connections</text>
+<circle cx="88" cy="476" r="17" fill="#cb3036"/>
+<text x="88" y="482" fill="white" font-size="17" text-anchor="middle" font-weight="600">1</text>
+<text x="120" y="483" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Switched positive</text>
+<path d="M398 476 H995" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 476 H995" fill="none" stroke="#cb3036" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="398" cy="476" r="7" fill="#cb3036"/>
+<circle cx="995" cy="476" r="7" fill="#cb3036"/>
+<text x="1020" y="483" fill="#cb3036" font-size="22" text-anchor="start" font-weight="600">VM  +  top of divider</text>
+<circle cx="88" cy="531" r="17" fill="#193447"/>
+<text x="88" y="537" fill="white" font-size="17" text-anchor="middle" font-weight="600">2</text>
+<text x="120" y="538" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Common negative</text>
+<path d="M398 531 H995" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 531 H995" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="398" cy="531" r="7" fill="#193447"/>
+<circle cx="995" cy="531" r="7" fill="#193447"/>
+<text x="1020" y="538" fill="#193447" font-size="22" text-anchor="start" font-weight="600">GND on both boards</text>
+<circle cx="88" cy="586" r="17" fill="#205cca"/>
+<text x="88" y="592" fill="white" font-size="17" text-anchor="middle" font-weight="600">3</text>
+<text x="120" y="593" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Original motor lead</text>
+<path d="M398 586 H995" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 586 H995" fill="none" stroke="#205cca" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="398" cy="586" r="7" fill="#205cca"/>
+<circle cx="995" cy="586" r="7" fill="#205cca"/>
+<text x="1020" y="593" fill="#205cca" font-size="22" text-anchor="start" font-weight="600">AO1</text>
+<circle cx="88" cy="641" r="17" fill="#8044ad"/>
+<text x="88" y="647" fill="white" font-size="17" text-anchor="middle" font-weight="600">4</text>
+<text x="120" y="648" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Speaker +</text>
+<path d="M398 641 H995" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 641 H995" fill="none" stroke="#8044ad" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="398" cy="641" r="7" fill="#8044ad"/>
+<circle cx="995" cy="641" r="7" fill="#8044ad"/>
+<text x="1020" y="648" fill="#8044ad" font-size="22" text-anchor="start" font-weight="600">BO1</text>
+<rect x="639" y="621" width="122" height="40" rx="6" fill="#8044ad"/>
+<rect x="642" y="624" width="116" height="34" rx="4" fill="#fff6df"/>
+<text x="700" y="648" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">47 Ω  1 W</text>
+<circle cx="88" cy="696" r="17" fill="#007b65"/>
+<text x="88" y="702" fill="white" font-size="17" text-anchor="middle" font-weight="600">5</text>
+<text x="120" y="703" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Speaker −</text>
+<path d="M398 696 H995" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 696 H995" fill="none" stroke="#007b65" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="398" cy="696" r="7" fill="#007b65"/>
+<circle cx="995" cy="696" r="7" fill="#007b65"/>
+<text x="1020" y="703" fill="#007b65" font-size="22" text-anchor="start" font-weight="600">BO2</text>
+<circle cx="88" cy="751" r="17" fill="#af520c"/>
+<text x="88" y="757" fill="white" font-size="17" text-anchor="middle" font-weight="600">6</text>
+<text x="120" y="758" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Other motor lead</text>
+<path d="M398 751 H995" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 751 H995" fill="none" stroke="#af520c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="398" cy="751" r="7" fill="#af520c"/>
+<circle cx="995" cy="751" r="7" fill="#af520c"/>
+<text x="1020" y="758" fill="#af520c" font-size="22" text-anchor="start" font-weight="600">AO2</text>
+<rect x="483" y="732" width="425" height="38" rx="12" fill="#ffe9c2"/>
+<text x="696" y="758" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">Free from ground • run a separate wire</text>
+<text x="53" y="834" fill="#193447" font-size="26" text-anchor="start" font-weight="600">3   Separate the motor and lamp</text>
+<text x="53" y="875" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Keep the capacitor across the motor. Leave the bulb return on ground. Insulate its former motor-side wire.</text>
+<text x="53" y="914" fill="#cb3036" font-size="21" text-anchor="start" font-weight="600">Before connecting AO1 and AO2, check that neither motor lead has continuity to ground or the lamp.</text>
+<text x="53" y="953" fill="#193447" font-size="20" text-anchor="start" font-weight="600">The old control board stays disconnected. See the complete drawing for the connections between the new boards.</text>
+</svg>

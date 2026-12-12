@@ -77,11 +77,11 @@
 <text x="403" y="734" text-anchor="end">AIN1</text><text x="440" y="734" class="pad">D1</text>
 <text x="716" y="734" text-anchor="end" class="pad">GND</text><text x="755" y="734">Common ground</text>
 <text x="403" y="765" text-anchor="end">Unused</text><text x="440" y="765" class="pad">D2</text>
-<text x="716" y="765" text-anchor="end" class="pad">3V3</text><text x="755" y="765">Switch pole B input</text>
+<text x="716" y="765" text-anchor="end" class="pad">3V3</text><text x="755" y="765">Unused</text>
 <text x="403" y="796" text-anchor="end">STBY</text><text x="440" y="796" class="pad">D3</text>
-<text x="716" y="796" text-anchor="end" class="pad">D10</text><text x="755" y="796">Pole B out + 10 kΩ to ground</text>
+<text x="716" y="796" text-anchor="end" class="pad">D10</text><text x="755" y="796">Unused</text>
 <text x="403" y="827" text-anchor="end">BIN1</text><text x="440" y="827" class="pad">D4</text>
-<text x="716" y="827" text-anchor="end" class="pad">D9</text><text x="755" y="827">330 Ω  →  LED +</text>
+<text x="716" y="827" text-anchor="end" class="pad">D9</text><text x="755" y="827">Unused with stock bulb</text>
 <text x="403" y="858" text-anchor="end">BIN2</text><text x="440" y="858" class="pad">D5</text>
 <text x="716" y="858" text-anchor="end" class="pad">D8</text><text x="755" y="858">AIN2</text>
 <text x="403" y="889" text-anchor="end">Unused</text><text x="440" y="889" class="pad">D6</text>
