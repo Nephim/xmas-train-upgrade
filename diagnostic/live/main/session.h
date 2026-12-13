@@ -4,13 +4,15 @@
 #include <initializer_list>
 
 namespace check {
-enum class Test { None, Wake, Tone, Forward, Reverse };
+enum class Test { None, Wake, Tone, Forward, Reverse, Beep, Kick };
 inline const char *name(Test t) {
   switch (t) {
     case Test::Wake: return "wake";
     case Test::Tone: return "tone";
     case Test::Forward: return "forward";
     case Test::Reverse: return "reverse";
+    case Test::Beep: return "beep";
+    case Test::Kick: return "kick";
     default: return "idle";
   }
 }
@@ -18,6 +20,8 @@ inline int duration(Test t) {
   switch (t) {
     case Test::Wake: return 3000;
     case Test::Tone: return 250;
+    case Test::Beep: return 500;
+    case Test::Kick: return 120;
     case Test::Forward:
     case Test::Reverse: return 160;
     default: return 0;
@@ -86,7 +90,7 @@ struct Session {
       return "ARMED for one test within 10 seconds";
     }
     Test request = Test::None;
-    for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse})
+    for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse, Test::Beep, Test::Kick})
       if (!strcmp(line, name(t))) request = t;
     if (request == Test::None || armedUntil <= now) {
       stop(now);

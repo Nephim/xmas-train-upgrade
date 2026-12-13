@@ -19,7 +19,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Next is one [forward pulse](diagnostic/live/README.md#3-test-one-output-at-a-time) with wheels clear after verifying motor isolation and current limits. Record motion, direction and minimum VM. Speaker output remains unresolved. If neither channel responds, check shared driver power and STBY at the module before increasing duty. If reopening the console, start with the switch OFF and both battery and USB connected. Use diagnostic/TrainUSB.cmd option 2.
+Both channels appeared inactive. Next is one [louder beep](diagnostic/live/README.md#3-test-one-output-at-a-time) with 25 Ω in series and wheels clear. Record the pads field. If silent with 00PP, [check VM and STBY at the module](docs/driver-meter.svg) before trying the stronger motor pulse. Motor current and isolation still need confirmation.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|
@@ -31,6 +31,7 @@ Next is one [forward pulse](diagnostic/live/README.md#3-test-one-output-at-a-tim
 | USB + battery, RUN | READY | 3893–3903 mV inferred | 1946–1951 mV | 0 | Builder console log. No direct driver voltage measurement reported. |
 | USB + battery, wake | COOLDOWN → READY | 3933 mV start, 3904 mV sampled minimum | 1966 mV start | 1 → 0 | 3001 ms from START to OUTPUTS OFF. Same boot ID throughout. Physical motion and sound observations pending. |
 | USB + battery, tone ×3 | COOLDOWN → READY | 3914, 3915, 3920 mV sampled minima | 1968, 1957, 1969 mV at start | 1 → 0 each time | Builder heard nothing. All three commands lasted 251 ms with the same boot ID. No speaker voltage measurement yet. |
+| USB + battery, forward | COOLDOWN → READY | 3944 mV start, 3920 mV sampled minimum | 1972 mV start | 1 → 0 | No response reported during the 161 ms test at 25% duty. No reboot. |
 
 | Installation milestone | Evidence still needed |
 |---|---|

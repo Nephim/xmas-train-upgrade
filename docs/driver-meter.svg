@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="580" viewBox="0 0 900 580" font-family="Arial,sans-serif" font-size="20" fill="#16293a">
+<title>Check power at the motor driver with a DC voltmeter</title>
+<rect width="900" height="580" fill="#f3f7fa"/>
+<text x="40" y="46" font-size="30" font-weight="bold">Is power reaching the motor driver?</text>
+<text x="40" y="80">Printed back facing you · VM at top right · meter on DC volts</text>
+<rect x="320" y="110" width="260" height="364" rx="14" fill="#18384b"/>
+<g transform="translate(348,145)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">NC</text></g>
+<g transform="translate(552,145)"><circle r="12" stroke="#ff6464" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">VM</text></g>
+<g transform="translate(348,187)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">AIN2</text></g>
+<g transform="translate(552,187)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">NC</text></g>
+<g transform="translate(348,229)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">AIN1</text></g>
+<g transform="translate(552,229)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">GND</text></g>
+<g transform="translate(348,271)"><circle r="12" stroke="#ffc348" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">STBY</text></g>
+<g transform="translate(552,271)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">AO1</text></g>
+<g transform="translate(348,313)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">BIN1</text></g>
+<g transform="translate(552,313)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">AO2</text></g>
+<g transform="translate(348,355)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">BIN2</text></g>
+<g transform="translate(552,355)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">BO2</text></g>
+<g transform="translate(348,397)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">NC</text></g>
+<g transform="translate(552,397)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">BO1</text></g>
+<g transform="translate(348,439)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="24" y="7" text-anchor="start" fill="white">GND</text></g>
+<g transform="translate(552,439)"><circle r="12" stroke="#ccd7df" stroke-width="5" fill="#101c27"/><text x="-24" y="7" text-anchor="end" fill="white">GND</text></g>
+<g fill="none" stroke-width="5" stroke-linecap="round">
+<path d="M552 145 H625" stroke="#cf2934"/>
+<path d="M552 439 H625" stroke="#121820"/>
+<path d="M348 271 H267" stroke="#c57b00" stroke-dasharray="7 8"/>
+</g>
+<g font-weight="bold">
+<text x="640" y="151" fill="#bc142b">1 · Red on VM</text>
+<text x="640" y="445">Black on GND</text>
+<text x="38" y="277" fill="#925200">2 · Red on STBY</text>
+</g>
+<text x="640" y="185">Switch ON, READY</text>
+<text x="640" y="213">About 3.9 V</text>
+<text x="640" y="475">Leave it here.</text>
+<text x="38" y="310">Only during wake</text>
+<text x="38" y="338">About 3.3 V for 3 s</text>
+<text x="38" y="366">Then back to zero</text>
+<text x="40" y="521">Black lead in COM · red lead in V · touch one solder joint per probe</text>
+<text x="40" y="551">Keep wheels raised. Skip the check if the tips could touch adjacent joints.</text>
+</svg>

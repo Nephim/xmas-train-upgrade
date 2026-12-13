@@ -27,12 +27,22 @@ Before the tone, confirm the 25 Ω series resistance on BO1. Before motor pulses
 |---|---|---|
 | arm | wake | Enable only for 3 seconds, then sleep |
 | arm | tone | One 250 ms, 1 kHz tone using short opposite pulses |
+| arm | beep | Louder 500 ms tone with 25 Ω in series. Expect `pads=00PP` |
 | arm | forward | One 160 ms pulse, 20 kHz PWM at 25% duty |
-| arm | reverse | Same pulse in the other direction, after wheels stop |
+| arm | reverse or back | Same pulse in the other direction, after wheels stop |
+| arm | kick | One 120 ms forward pulse at about 45% duty. Expect `pads=P000`. Only after checking motor isolation and current limits |
 
 Wait for **READY** after every test. Each arm expires after 10 seconds or one action. No test repeats. A brief pulse may produce a twitch instead of rotation. Do not keep pulsing a humming motor. Check isolation, mechanical drag, battery sag and actual current before changing drive levels.
 
 Use `status` whenever you want a fresh sample. `lastMin` is the minimum sampled VM estimate during the last action, in mV. A value of −1 means unavailable. It can miss short voltage dips. STBY is the XIAO output pad reading, so the physical meter check at the driver still matters. `stop` disarms and `help` prints commands.
+
+### If both outputs seem dead
+
+Start with one `beep`. The console samples the four XIAO pins for 2.5 ms at the start of each test. In order they are D1, D8, D4 and D5. P means both high and low were seen. A 0 or 1 means only that level was seen. These readings cannot verify the wires or driver outputs.
+
+If the beep is silent with `00PP`, check power at the driver before increasing motor duty. With the wheels raised and USB and battery connected, use DC volts. At READY check the switched battery input (VM) first. Then move only the red probe to STBY and have a helper enter `arm` and `wake`. Skip probing if access is tight. Never use resistance or current mode for this check.
+
+![Where to touch the two meter probes on the back of the driver](../../docs/driver-meter.svg)
 
 ## 4. Finish
 

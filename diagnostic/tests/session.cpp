@@ -18,7 +18,8 @@ int main() {
   Session boot;
   for (int i = 0; i < 2000; i += 100) tick(boot, i);
   assert(!boot.ready(1900));
-  for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse}) {
+  assert(duration(Test::Kick) == 120 && duration(Test::Beep) == 500);
+  for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse, Test::Kick, Test::Beep}) {
     Session s = ready();
     s.command(name(t), 1200);
     assert(s.active == Test::None);

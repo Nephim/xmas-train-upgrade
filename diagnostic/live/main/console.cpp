@@ -25,6 +25,7 @@ QueueHandle_t reports;
 check::Session session;
 Test running = Test::None;
 int vm = -1, minimum = -1;
+char pads[] = "----";
 unsigned bootId;
 const char *resetName() {
   switch (esp_reset_reason()) {
@@ -125,8 +126,8 @@ void transmit(const char *event) {
       vm > 200 && !session.ready(now) ? "CHECK_RUN" :
       !session.ready(now) ? "WAIT_RUN" : session.armedUntil > now ? "ARMED" : "READY";
   snprintf(report.text, sizeof(report.text),
-      "TRAIN-USB %s | %s | D0=%d VM=%d lastMin=%d mV boot=%08x up=%lldms reset=%s guard=%s | STBY=%d\n",
-      event, state, vm < 0 ? -1 : vm / 2, vm, minimum, bootId,
+      "TRAIN-USB %s | %s | D0=%d VM=%d lastMin=%d mV pads=%s boot=%08x up=%lldms reset=%s guard=%s | STBY=%d\n",
+      event, state, vm < 0 ? -1 : vm / 2, vm, minimum, pads, bootId,
       static_cast<long long>(now), resetName(), session.guard, gpio_get_level(pin::wake));
   xQueueSend(reports, &report, 0);
 }
@@ -147,14 +148,27 @@ void apply() {
   ESP_ERROR_CHECK(esp_timer_start_once(cutoff, check::duration(running) * 1000ULL));
   ESP_ERROR_CHECK(gpio_set_level(pin::wake, 1));
   vTaskDelay(pdMS_TO_TICKS(3));
-  if (running == Test::Forward || running == Test::Reverse) {
-    const auto channel = running == Test::Forward ? LEDC_CHANNEL_0 : LEDC_CHANNEL_1;
-    writePwm(channel, 256);
-  } else if (running == Test::Tone) {
+  if (running == Test::Forward || running == Test::Reverse || running == Test::Kick) {
+    const auto channel = running == Test::Reverse ? LEDC_CHANNEL_1 : LEDC_CHANNEL_0;
+    writePwm(channel, running == Test::Kick ? 460 : 256);
+  } else if (running == Test::Tone || running == Test::Beep) {
     // Equal, short opposite pulses, half a 1 kHz cycle apart. Both low between.
-    writePwm(LEDC_CHANNEL_2, 40);
-    writePwm(LEDC_CHANNEL_3, 40, 512);
+    const int width = running == Test::Beep ? 192 : 40;
+    writePwm(LEDC_CHANNEL_2, width);
+    writePwm(LEDC_CHANNEL_3, width, 512);
   }
+  // Sample across multiple PWM cycles, independently of the 5 ms task period.
+  // These are MCU pad levels only. The independent STBY timer is already running.
+  unsigned high = 0, low = 0;
+  const auto until = esp_timer_get_time() + 2500;
+  do {
+    for (int i = 0; i < 4; ++i) {
+      if (gpio_get_level(pins[i])) high |= 1U << i;
+      else low |= 1U << i;
+    }
+  } while (esp_timer_get_time() < until);
+  for (int i = 0; i < 4; ++i)
+    pads[i] = !(high & (1U << i)) ? '0' : (low & (1U << i)) ? 'P' : '1';
 }
 
 void receive(char c) {
