@@ -43,6 +43,7 @@ Enter `stop`, switch OFF and use `status` to watch VM return toward zero. Enter 
 ## Interlocks and troubleshooting
 
 - NEED_OFF means the console must observe at least 500 ms of low voltage (estimated VM ≤ 200 mV). If the switch was already ON, switch OFF and wait.
+- The Windows console requests status with every heartbeat. It hides identical state reports unless you enter `status`. A return to NEED_OFF can mean a USB presence or heartbeat interruption even when supply voltage looks normal. Keep OFF until WAIT_RUN settles. If the warning repeats during RUN, stop testing, switch OFF and check the cable and USB port before arming again.
 - WAIT_RUN means OFF has been seen. READY requires 600 ms of continuous estimated VM between 3500 and 4250 mV. Borderline cells and ADC error may inhibit testing. Check the divider and actual pack voltage.
 - PIN_FAULT indicates an unexpected pad level. Switch OFF and check the wiring. OUTPUTS OFF means the firmware removed drive, not that the mechanics passed.
 - A 2.5 s cooldown follows each action. Firmware monitors the USB connection, a 100 ms console heartbeat with 350 ms timeout and D0. A separate ESP timer drops STBY at the pulse deadline. Loss of the host requires seeing OFF again. No automatic battery-only fallback.

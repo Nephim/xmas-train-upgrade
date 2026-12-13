@@ -22,11 +22,11 @@ class Link:
         self.sent.append(data)
         if data == b"arm\n":
             self.state = b"ARMED"
-        elif data != b".\n":
+        elif data != b".\nstatus\n":
             self.state = b"READY"
 
     def read(self, size):
-        return b"TRAIN-USB SAMPLE | " + self.state + b" | STBY=0\r\n"
+        return b"TRAIN-USB SAMPLE | " + self.state + b" | D0=1951 VM=3903 lastMin=-1 mV | STBY=0\r\n"
 
 
 keys = iter("status\rarm\rwake\rarm\rtone\rarm\rforward\rarm\rreverse\r!arm\rbad\rquit\r")
@@ -36,8 +36,8 @@ log = io.StringIO()
 with patch.dict(sys.modules, {"msvcrt": keyboard}), contextlib.redirect_stdout(log):
     module["console"](link)
 assert "READY" in log.getvalue()
-assert b".\n" in link.sent
-assert [msg.strip() for msg in link.sent if msg != b".\n"] == [
+assert b".\nstatus\n" in link.sent
+assert [msg.strip() for msg in link.sent if msg != b".\nstatus\n"] == [
     b"!", b"status", b"arm", b"wake", b"arm", b"tone", b"arm", b"forward",
     b"arm", b"reverse", b"!", b"arm", b"!", b"!"
 ]
@@ -66,5 +66,30 @@ with patch.dict(sys.modules, {"msvcrt": keyboard}), patch("time.monotonic", side
 assert "NEED_OFF" in log.getvalue()
 assert link.sent.count(b"!\nstatus\n") == 1
 assert link.sent[-1] == b"!\n"
-assert all(data in (b"!\n", b".\n", b"!\nstatus\n") for data in link.sent)
+assert all(data in (b"!\n", b".\nstatus\n", b"!\nstatus\n") for data in link.sent)
 print("Fragmented STOPPED followed by silent USB passed.")
+
+
+class PolledOnly(Link):
+    """No spontaneous samples. Answer only an explicit heartbeat/status pair."""
+    def read(self, size):
+        if self.sent[-1] != b".\nstatus\n":
+            return b""
+        count = self.sent.count(b".\nstatus\n")
+        state = b"NEED_OFF" if 12 <= count <= 15 else b"WAIT_RUN"
+        return b"TRAIN-USB READ | " + state + b" | D0=3 VM=6 lastMin=-1 mV | STBY=0\r\n"
+
+
+link = PolledOnly()
+clock = iter(i / 8 for i in range(90))
+keys = iter("quit\r")
+keyboard.kbhit = lambda: len(link.sent) >= 50
+log = io.StringIO()
+with patch.dict(sys.modules, {"msvcrt": keyboard}), patch("time.monotonic", side_effect=clock), \
+        patch("time.sleep"), contextlib.redirect_stdout(log):
+    module["console"](link)
+assert "reports paused" not in log.getvalue()
+assert "Link interlock reset" in log.getvalue()
+assert log.getvalue().count("READ | WAIT_RUN") == 2
+assert set(link.sent) == {b"!\n", b".\nstatus\n"}
+print("Polled-only reports and interlock reset passed.")

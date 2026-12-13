@@ -2,11 +2,11 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-13 · Wired diagnostic verified in OFF.** After the passive OFF → RUN → OFF test the first interactive build timed out after STOPPED. Replaced the interrupt-driven serial path with polled input and a separate console writer. Flashed the revised app only on COM3 and verified the hash. Repeated status queries succeeded beyond the old timeout. No outputs armed. The fit is very tight. Leave the lamp disconnected. Motor and audio remain untested. Cloudflare deployment remains deferred.
+**2026-12-13 · Wired diagnostic reached READY.** The builder reported two USB pause warnings before RUN. The Windows console now polls status with the heartbeat. A 43-second OFF test on COM3 answered all seven explicit status requests without a pause warning. One transient NEED_OFF reset still occurred and recovered. Its cause is unresolved. No outputs were armed. Leave the disconnected lamp out of scope. Cloudflare deployment remains deferred.
 
 ## Completed locally
 
-- Built the separate [interactive USB image](diagnostic/live/README.md) with ESP-IDF 5.2.1. Image validation, partition comparison, native timing and interlock tests, launcher cancel and mock USB console tests passed. No live hardware test by the agent.
+- Built the separate [interactive USB image](diagnostic/live/README.md) with ESP-IDF 5.2.1. Replaced the interrupt-driven serial path with polled input and a separate writer. Flashed and verified the application on COM3. The subsequent Windows polling change needs no reflash.
 
 - Built the separate [no-motion diagnostic](diagnostic/README.md) with ESP-IDF 5.2.1. Native reading tests and image integrity checks passed. The partition table matches the normal app. No device was flashed by the agent.
 
@@ -26,6 +26,7 @@ Use diagnostic/TrainUSB.cmd option 2 directly with the switch OFF and both batte
 | Battery only, RUN | 2 | — | — | — | Plausible D0 and low control inputs. No direct voltage measurements reported. |
 | Back to OFF | 1 | — | — | — | Builder counted two groups of 3 before settling. The passive firmware only emits 1, 2 or 4. Transition not identified. |
 | USB + battery, OFF | interactive | 3–8 mV inferred | 1–4 mV | 0 | Three console status responses in WAIT_RUN, with the last query after 5.5 seconds |
+| USB + battery, RUN | READY | 3893–3903 mV inferred | 1946–1951 mV | 0 | Builder console log. No direct driver voltage measurement reported. |
 
 | Installation milestone | Evidence still needed |
 |---|---|

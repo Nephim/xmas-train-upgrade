@@ -48,13 +48,16 @@ def console(link):
     last_packet = None
     requested = False
     next_ping = 0
+    show_read = False
     skip_key = False
     link.write(b"!\n")
     try:
         while True:
             now = time.monotonic()
             if now >= next_ping:
-                link.write(b".\n")
+                # Ask for a response in the same transfer. Do not rely on
+                # unsolicited 500 ms samples arriving individually on Windows.
+                link.write(b".\nstatus\n")
                 next_ping = now + .1
             pending.extend(link.read(min(1024, link.in_waiting)))
             while b"\n" in pending:
@@ -62,14 +65,23 @@ def console(link):
                 msg = raw.decode(errors="replace").strip()
                 if not msg.startswith("TRAIN-USB "):
                     continue
+                parts = msg.split(" | ")
+                if len(parts) != 4 or parts[3] not in ("STBY=0", "STBY=1"):
+                    continue
                 last_packet = now
                 requested = False
-                parts = msg.split(" | ")
-                state = parts[1] if len(parts) > 1 else None
-                if state != last_state or not msg.startswith("TRAIN-USB SAMPLE"):
+                state = parts[1]
+                is_read = parts[0] == "TRAIN-USB READ"
+                regular = is_read or parts[0] == "TRAIN-USB SAMPLE"
+                if state != last_state or not regular or (show_read and is_read):
                     print("\r" + " " * 22 + "\r" + msg)
+                    if state == "NEED_OFF" and last_state not in (None, "NEED_OFF"):
+                        print("Link interlock reset. Switch OFF and wait for WAIT_RUN.")
+                        line = ""
                     last_state = state
                     print("> " + line, end="", flush=True)
+                if is_read:
+                    show_read = False
             if len(pending) > 4096:
                 pending.clear()
             quiet = now - (started if last_packet is None else last_packet)
@@ -81,6 +93,7 @@ def console(link):
                 # Disarm before requesting a fresh report. Never replay a test.
                 link.write(b"!\nstatus\n")
                 requested = True
+                last_state = None
                 line = ""
                 print("\nUSB reports paused. STOP and status requested.")
             if not msvcrt.kbhit():
@@ -111,6 +124,10 @@ def console(link):
                     link.write(b"!\n")
                     print("Blocked. Wait for READY, enter arm, then wait for ARMED.")
                 elif cmd in TESTS or cmd in ("arm", "status", "stop"):
+                    if cmd == "status":
+                        show_read = True
+                    if cmd != "status":
+                        last_state = None
                     link.write((cmd + "\n").encode("ascii"))
                 elif cmd:
                     link.write(b"!\n")
