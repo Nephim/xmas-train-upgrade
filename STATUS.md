@@ -2,9 +2,11 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-13 · USB recovery updated and flashed.** The builder reached READY and started wake at an estimated 3888 mV. STBY rose, then NEED_OFF appeared with lastMin back at -1. A reboot is possible. The old image also returned to NEED_OFF at idle. The original cause remains unconfirmed. Leave the disconnected lamp out of scope. Cloudflare deployment remains deferred.
+**2026-12-13 · Fixed the wake cleanup panic.** The builder's second wake produced reset=panic. In build 6a3a79c, address 0x42006344 mapped to console.cpp line 134 after STBY was lowered. ESP-IDF 5.2.1 rejected ledc_set_duty_and_update because the fade service was absent. The diagnostic and driving firmware now use separate set and update calls with one writer per channel. Both built successfully. Only the diagnostic was flashed. The lamp remains disconnected and Cloudflare deployment is deferred.
 
 ## Completed locally
+
+- The corrected diagnostic clears all four PWM channels at startup with STBY low using the same routine as test cleanup. Flash verification passed. The board reached WAIT_RUN and returned 91 reports over nine seconds with STBY low and one boot ID. Native session and Python console tests passed. Live wake completion still needs verification.
 
 - Built and verified the [interactive USB image](diagnostic/live/README.md) with ESP-IDF 5.2.1. The heartbeat is now the sole link check. OFF is required once per boot. Native recovery and Python console tests passed. A 48-second OFF check on COM3 collected 487 reports with STBY low, one boot ID and successful recovery from a deliberate 0.8 s heartbeat pause. No output commands were sent during verification.
 

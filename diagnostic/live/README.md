@@ -42,6 +42,8 @@ Enter `stop`, switch OFF and use `status` to watch VM return toward zero. Enter 
 
 ## Interlocks and troubleshooting
 
+The diagnostic clears all four PWM channels with STBY low before accepting commands. A successful `wake` shows START with STBY=1, then OUTPUTS OFF with STBY=0 about three seconds later, followed by READY after cooldown. The boot ID should remain unchanged. If using the older image that panicked on cleanup, rebuild and flash the corrected diagnostic once.
+
 - NEED_OFF means the firmware needs to see OFF once per boot for 500 ms (estimated VM ≤ 200 mV).
 - WAIT_RUN means OFF has been seen. CHECK_RUN means the switched voltage is being checked. READY requires 600 ms of continuous estimated VM between 3500 and 4250 mV. If CHECK_RUN persists, check the divider and actual pack voltage.
 - The console requests status every 100 ms and hides repeated states. Enter `status` for a fresh reading. A pause of 350 ms without a heartbeat stops and disarms the test. After a short interruption just wait for READY and arm again. No command resumes on its own.

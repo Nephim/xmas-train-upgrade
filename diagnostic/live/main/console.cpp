@@ -1,6 +1,6 @@
 #include "pinout.h"
 #include "session.h"
-#include "driver/ledc.h"
+#include "pwm.h"
 #include "hal/usb_serial_jtag_ll.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -72,6 +72,10 @@ int voltage() {
 
 void sleepDriver(void *) { gpio_set_level(pin::wake, 0); }
 
+void clearPwm() {
+  for (int i = 0; i < 4; ++i) writePwm(ledc_channel_t(i), 0);
+}
+
 void setupOutputs() {
   // D9 and all radios are unused. The external STBY pulldown covers reset.
   ESP_ERROR_CHECK(gpio_set_level(pin::wake, 0));
@@ -98,6 +102,8 @@ void setupOutputs() {
     ESP_ERROR_CHECK(ledc_channel_config(&c));
     ESP_ERROR_CHECK(gpio_set_direction(pins[i], GPIO_MODE_INPUT_OUTPUT));
   }
+  // Exercise the same cleanup path before accepting any commands, STBY low.
+  clearPwm();
 }
 
 // Use the same IDF console as the passive diagnostic. Keep even a slow or
@@ -130,8 +136,7 @@ void apply() {
   if (running != Test::None) {
     sleepDriver(nullptr);
     esp_timer_stop(cutoff); // may already have expired
-    for (int i = 0; i < 4; ++i)
-      ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, ledc_channel_t(i), 0, 0));
+    clearPwm();
     running = Test::None;
     transmit("OUTPUTS OFF");
     return;
@@ -144,11 +149,11 @@ void apply() {
   vTaskDelay(pdMS_TO_TICKS(3));
   if (running == Test::Forward || running == Test::Reverse) {
     const auto channel = running == Test::Forward ? LEDC_CHANNEL_0 : LEDC_CHANNEL_1;
-    ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, channel, 256, 0));
+    writePwm(channel, 256);
   } else if (running == Test::Tone) {
     // Equal, short opposite pulses, half a 1 kHz cycle apart. Both low between.
-    ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, LEDC_CHANNEL_2, 40, 0));
-    ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, LEDC_CHANNEL_3, 40, 512));
+    writePwm(LEDC_CHANNEL_2, 40);
+    writePwm(LEDC_CHANNEL_3, 40, 512);
   }
 }
 

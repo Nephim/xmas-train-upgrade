@@ -1,13 +1,10 @@
-#include "driver/ledc.h"
+#include "pwm.h"
 #include "esp_timer.h"
 #include "motion.h"
 #include "pinout.h"
 #include "train.h"
 
 static constexpr auto mode = LEDC_LOW_SPEED_MODE;
-static void output(ledc_channel_t ch, int value) {
-  ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, ch, value, 0));
-}
 
 void controlTask(void *) {
   ledc_timer_config_t timer{};
@@ -69,9 +66,9 @@ void controlTask(void *) {
       awake = false;
       gpio_set_level(pin::wake, 0);
     }
-    output(LEDC_CHANNEL_0, speed > 0 ? duty(speed) : 0);
-    output(LEDC_CHANNEL_1, speed < 0 ? duty(speed) : 0);
-    output(LEDC_CHANNEL_2, lamp ? 1023 : 0);
+    writePwm(LEDC_CHANNEL_0, speed > 0 ? duty(speed) : 0);
+    writePwm(LEDC_CHANNEL_1, speed < 0 ? duty(speed) : 0);
+    writePwm(LEDC_CHANNEL_2, lamp ? 1023 : 0);
     {
       std::lock_guard guard(state.lock);
       state.data = {

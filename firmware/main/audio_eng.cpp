@@ -1,4 +1,4 @@
-#include "driver/ledc.h"
+#include "pwm.h"
 #include "esp_littlefs.h"
 #include "esp_rom_gpio.h"
 #include "esp_timer.h"
@@ -100,7 +100,7 @@ void render(void *) {
     value = ring[r % 1024];
     tail = r + 1;
   }
-  ledc_set_duty_and_update(mode, channel, value, 0);
+  writePwm(channel, value);
   if (!routed) {
     esp_rom_gpio_connect_out_signal(
         pin::audioMinus, LEDC_LS_SIG_OUT0_IDX + channel, true, false);
