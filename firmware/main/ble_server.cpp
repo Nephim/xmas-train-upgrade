@@ -18,6 +18,9 @@ static const ble_uuid128_t ids[] = {
                      0x0f, 0x14, 0x4e, 0x62, 0xde, 0xd8),
     BLE_UUID128_INIT(0x1e, 0xba, 0xab, 0x52, 0xcf, 0x71, 0x77, 0xa7, 0x19, 0x4f,
                      0xaa, 0x51, 0xda, 0x5f, 0x98, 0xa8),
+    // Settings characteristic: e9b2a104-6c3f-4d8a-9b12-3f7e5c8a1d40
+    BLE_UUID128_INIT(0x40, 0x1d, 0x8a, 0x5c, 0x7e, 0x3f, 0x12, 0x9b, 0x8a, 0x4d,
+                     0x3f, 0x6c, 0x04, 0xa1, 0xb2, 0xe9),
 };
 static uint16_t handle;
 static std::atomic<int> subscriber{-1};
@@ -36,29 +39,51 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
       return os_mbuf_append(ctx->om, &state.data, 6)
                  ? BLE_ATT_ERR_INSUFFICIENT_RES
                  : 0;
+    if (id == 5)
+      return os_mbuf_append(ctx->om, &state.settings, 4)
+                 ? BLE_ATT_ERR_INSUFFICIENT_RES
+                 : 0;
     return BLE_ATT_ERR_READ_NOT_PERMITTED;
   }
-  const int lengths[] = {0, 2, 4, 3, 0};
+  const int lengths[] = {0, 2, 4, 3, 0, 4};
   uint8_t b[4]{};
-  if (!lengths[id] || OS_MBUF_PKTLEN(ctx->om) != lengths[id] ||
+  if (id > 5 || !lengths[id] || OS_MBUF_PKTLEN(ctx->om) != lengths[id] ||
       os_mbuf_copydata(ctx->om, 0, lengths[id], b))
     return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
   if (id == 1) {
-    if (!state.command(int8_t(b[0]), b[1], state.data.flags & 4,
-                       esp_timer_get_time()))
+    const int spd = int8_t(b[0]);
+    const bool keep =
+        (state.settings.flags & (feat::keepRunning | feat::autopilot)) != 0;
+    if ((b[1] & 2) ||
+        ((state.settings.flags & feat::autopilot) && spd != 0)) {
+      state.settings.flags &= ~feat::autopilot;
+    }
+    if (!state.command(spd, b[1], state.data.flags & 4, esp_timer_get_time(),
+                       keep))
       return BLE_ATT_ERR_UNLIKELY;
   } else if (id == 2) {
     if (!b[0] || !b[1] || b[0] > 100 || b[1] > 100 || b[2] > 2 || b[3] < 20 ||
         b[3] > 100)
       return BLE_ATT_ERR_UNLIKELY;
     state.profile = {b[0], b[1], b[2], b[3]};
-  } else {
+  } else if (id == 3) {
+    const bool canPlay =
+        state.armed || (state.settings.flags & feat::autopilot);
     if (b[0] > 4 || b[2] > 100 ||
-        ((b[0] == 1 || b[0] == 2) && (b[1] < 1 || b[1] > 7 || !state.armed)))
+        ((b[0] == 1 || b[0] == 2) && (b[1] < 1 || b[1] > 11 || !canPlay)))
       return BLE_ATT_ERR_UNLIKELY;
     Sound s{b[0], b[1], b[2]};
     if (!xQueueSend(sounds, &s, 0))
       return BLE_ATT_ERR_INSUFFICIENT_RES;
+  } else if (id == 5) {
+    state.settings = {uint8_t(b[0] & 0x1F),
+                      uint8_t(b[1] ? std::clamp<int>(b[1], 20, 80) : 45), b[2],
+                      b[3]};
+    jukeboxOn = (state.settings.flags & feat::jukebox) != 0;
+    if ((state.settings.flags & feat::autopilot) && !(state.data.flags & 4)) {
+      state.armed = true;
+      state.lastControl = esp_timer_get_time();
+    }
   }
   return 0;
 }
@@ -93,7 +118,8 @@ static int gap(ble_gap_event *e, void *) {
     {
       std::lock_guard guard(state.lock);
       state.connected = false;
-      state.stop(false);
+      if (!(state.settings.flags & (feat::keepRunning | feat::autopilot)))
+        state.stop(false);
     }
     advertise();
   }
@@ -122,13 +148,14 @@ void startBle() {
   ble_svc_gap_init();
   ble_svc_gatt_init();
   ble_svc_gap_device_name_set("XmasTrain");
-  static ble_gatt_chr_def chars[5]{};
+  static ble_gatt_chr_def chars[6]{};
   static ble_gatt_svc_def services[2]{};
   int flags[] = {BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP,
                  BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE,
                  BLE_GATT_CHR_F_WRITE,
-                 BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY};
-  for (int i = 0; i < 4; i++) {
+                 BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
+                 BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE};
+  for (int i = 0; i < 5; i++) {
     chars[i].uuid = &ids[i + 1].u;
     chars[i].access_cb = accessValue;
     chars[i].arg = (void *)intptr_t(i + 1);

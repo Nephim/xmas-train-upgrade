@@ -1,8 +1,11 @@
-#include "pwm.h"
+#define MINIMP3_IMPLEMENTATION
+#define MINIMP3_ONLY_MP3
+#include "minimp3.h"
 #include "esp_littlefs.h"
 #include "esp_rom_gpio.h"
 #include "esp_timer.h"
 #include "pinout.h"
+#include "pwm.h"
 #include "soc/gpio_sig_map.h"
 #include "train.h"
 #include <algorithm>
@@ -21,17 +24,24 @@ constexpr const char *names[] = {
     "/audio/merry.wav",
     "/audio/silent.wav",
     "/audio/deck.wav",
+    "/audio/banjomus.mp3",
+    "/audio/rudolf.mp3",
+    "/audio/driving.mp3",
+    "/audio/lastxmas.mp3",
 };
+constexpr int kClipCount = int(sizeof(names) / sizeof(names[0])) - 1;
+constexpr int kFirstSong = 4;
+constexpr int kLastSong = kClipCount;
 
-// Canonical PCM files with 44-byte headers. Buffered chunk reads avoid tiny
-// per-sample LittleFS calls on Core 0.
-struct Voice {
+// Canonical 16 kHz PCM WAV voice (used for chug & one-shot SFX).
+struct WavVoice {
   FILE *file = nullptr;
   unsigned bits = 0, remaining = 0, length = 0, phase = 0;
   unsigned bufPos = 0, bufLen = 0;
   int sample = 0;
   bool loop = false;
   uint8_t buf[512]{};
+
   void close() {
     if (file)
       fclose(file);
@@ -39,27 +49,28 @@ struct Voice {
     bufPos = bufLen = 0;
     sample = 0;
   }
-  void open(int id, bool repeat) {
+  bool open(int id, bool repeat) {
     close();
-    if (id < 1 || id >= int(sizeof(names) / sizeof(names[0])))
-      return;
+    if (id < 1 || id > kClipCount)
+      return false;
     file = fopen(names[id], "rb");
     uint32_t h[11]{};
     if (!file || fread(h, 1, 44, file) != 44 || memcmp(h, "RIFF", 4) ||
         memcmp(h + 2, "WAVEfmt ", 8) || h[4] != 16 || h[5] != 0x10001 ||
         h[6] != 16000 || memcmp(h + 9, "data", 4) || !h[10]) {
       close();
-      return;
+      return false;
     }
     bits = h[8] >> 16;
     if (bits != 8 && bits != 16) {
       close();
-      return;
+      return false;
     }
     remaining = length = h[10] / (bits / 8);
     bufPos = bufLen = 0;
     phase = 100;
     loop = repeat;
+    return true;
   }
   bool readSample(int16_t &out) {
     const unsigned step = bits / 8;
@@ -100,9 +111,111 @@ struct Voice {
     return sample;
   }
 };
-// voices[0] = speed-modulated chug loop, voices[1] = music/continuous loop,
-// voices[2..3] = one-shot SFX slots.
-Voice voices[4];
+
+// Streaming music voice: supports both canonical WAV and 16 kHz mono MP3
+// using ~13 KB of fixed static RAM (never loads whole songs into memory).
+struct MusicVoice {
+  WavVoice wav;
+  FILE *mp3File = nullptr;
+  int currentId = 0;
+  bool isMp3 = false;
+  bool loop = false;
+  bool eof = false;
+  unsigned inBytes = 0;
+  unsigned pcmPos = 0, pcmLen = 0;
+  mp3dec_t dec{};
+  uint8_t inBuf[4096]{};
+  int16_t pcmBuf[MINIMP3_MAX_SAMPLES_PER_FRAME]{};
+
+  bool isOpen() const { return isMp3 ? (mp3File != nullptr) : (wav.file != nullptr); }
+
+  void close() {
+    wav.close();
+    if (mp3File)
+      fclose(mp3File);
+    mp3File = nullptr;
+    isMp3 = false;
+    eof = false;
+    inBytes = pcmPos = pcmLen = 0;
+  }
+
+  bool open(int id, bool repeat) {
+    close();
+    if (id < 1 || id > kClipCount)
+      return false;
+    const char *path = names[id];
+    const size_t len = strlen(path);
+    currentId = id;
+    loop = repeat;
+    if (len >= 4 && !strcmp(path + len - 4, ".mp3")) {
+      mp3File = fopen(path, "rb");
+      if (!mp3File)
+        return false;
+      mp3dec_init(&dec);
+      isMp3 = true;
+      eof = false;
+      inBytes = pcmPos = pcmLen = 0;
+      return true;
+    }
+    isMp3 = false;
+    return wav.open(id, repeat);
+  }
+
+  bool decodeFrame() {
+    for (;;) {
+      if (!eof && inBytes < sizeof(inBuf) / 2) {
+        size_t got = fread(inBuf + inBytes, 1, sizeof(inBuf) - inBytes, mp3File);
+        inBytes += static_cast<unsigned>(got);
+        if (got == 0)
+          eof = true;
+      }
+      if (inBytes == 0) {
+        if (loop && !fseek(mp3File, 0, SEEK_SET)) {
+          mp3dec_init(&dec);
+          eof = false;
+          continue;
+        }
+        close();
+        return false;
+      }
+      mp3dec_frame_info_t info{};
+      int samples = mp3dec_decode_frame(&dec, inBuf, int(inBytes), pcmBuf, &info);
+      if (info.frame_bytes > 0) {
+        const unsigned consumed = unsigned(info.frame_bytes);
+        if (consumed < inBytes)
+          memmove(inBuf, inBuf + consumed, inBytes - consumed);
+        inBytes = (consumed <= inBytes) ? (inBytes - consumed) : 0;
+      } else if (eof) {
+        inBytes = 0;
+      }
+      if (samples > 0) {
+        // Mono output expected; if a stereo file ever sneaks in, downmix in place.
+        if (info.channels == 2) {
+          for (int i = 0; i < samples; ++i)
+            pcmBuf[i] = int16_t((int(pcmBuf[2 * i]) + int(pcmBuf[2 * i + 1])) / 2);
+        }
+        pcmPos = 0;
+        pcmLen = unsigned(samples);
+        return true;
+      }
+    }
+  }
+
+  int next() {
+    if (!isMp3)
+      return wav.next(100);
+    if (!mp3File)
+      return 0;
+    if (pcmPos >= pcmLen && !decodeFrame())
+      return 0;
+    return pcmBuf[pcmPos++];
+  }
+};
+
+WavVoice chugVoice;
+WavVoice sfxVoices[2];
+MusicVoice music; // static in BSS (~13 KB fixed RAM)
+
 uint8_t ring[1024];
 std::atomic<unsigned> head{0}, tail{0};
 bool routed = false;
@@ -141,7 +254,19 @@ void render(void *) {
     routed = true;
   }
 }
+
+bool openNextJukebox(int startAfter) {
+  int id = (startAfter >= kFirstSong && startAfter <= kLastSong) ? startAfter
+                                                                 : kLastSong;
+  for (int tries = 0; tries <= (kLastSong - kFirstSong); ++tries) {
+    id = (id >= kLastSong) ? kFirstSong : (id + 1);
+    if (music.open(id, false))
+      return true;
+  }
+  return false;
+}
 } // namespace
+
 void audioTask(void *) {
   esp_vfs_littlefs_conf_t fs{};
   fs.base_path = "/audio";
@@ -167,37 +292,85 @@ void audioTask(void *) {
   args.callback = render;
   args.name = "pcm";
   ESP_ERROR_CHECK(esp_timer_create(&args, &clock));
-  int volume = 70, slot = 2;
-  bool running = false;
+  int volume = 70, slot = 0, lastSongId = kFirstSong - 1;
+  bool running = false, wasMusicOpen = false;
+  int64_t jukeNextUs = 0;
   auto active = []() {
-    return voices[0].file || voices[1].file || voices[2].file || voices[3].file;
+    return chugVoice.file || music.isOpen() || sfxVoices[0].file ||
+           sfxVoices[1].file;
   };
   for (;;) {
     Sound s;
-    // Block on the message queue when idle so Core 0 sleeps until a sound arrives.
     const TickType_t wait = (active() || head != tail) ? 0 : pdMS_TO_TICKS(50);
     if (xQueueReceive(sounds, &s, wait)) {
       do {
-        volume = s.volume;
+        if (s.volume <= 100)
+          volume = s.volume;
         if (s.command == 1) {
-          voices[slot].open(s.id, false);
-          slot = (slot == 2) ? 3 : 2;
+          if (s.id >= kFirstSong) {
+            if (music.open(s.id, false))
+              lastSongId = s.id;
+            jukeNextUs = 0;
+          } else {
+            sfxVoices[slot].open(s.id, false);
+            slot ^= 1;
+          }
         } else if (s.command == 2) {
-          voices[s.id == 3 ? 0 : 1].open(s.id, true);
+          if (s.id == 3) {
+            chugVoice.open(3, true);
+          } else {
+            const bool repeatSingle = !jukeboxOn.load();
+            if (music.open(s.id, repeatSingle)) {
+              lastSongId = s.id;
+            } else if (jukeboxOn.load()) {
+              if (openNextJukebox(s.id))
+                lastSongId = music.currentId;
+            }
+            jukeNextUs = 0;
+          }
         } else if (s.command == 3) {
-          voices[(s.id == 3 || s.id == 0) ? 0 : 1].close();
+          if (s.id == 3 || s.id == 0)
+            chugVoice.close();
+          else {
+            music.close();
+            jukeNextUs = 0;
+          }
         } else if (s.command == 4) {
-          for (auto &v : voices)
-            v.close();
+          chugVoice.close();
+          music.close();
+          sfxVoices[0].close();
+          sfxVoices[1].close();
+          jukeNextUs = 0;
         }
       } while (xQueueReceive(sounds, &s, 0));
     }
-    if (mute)
-      for (auto &v : voices)
-        v.close();
+    if (mute) {
+      chugVoice.close();
+      music.close();
+      sfxVoices[0].close();
+      sfxVoices[1].close();
+      jukeNextUs = 0;
+    }
+    // Jukebox auto-advance: 1.5 s cozy pause after a song ends, then next song.
+    const bool nowMusicOpen = music.isOpen();
+    if (!mute && jukeboxOn.load()) {
+      const int64_t nowUs = esp_timer_get_time();
+      if (wasMusicOpen && !nowMusicOpen && jukeNextUs == 0) {
+        jukeNextUs = nowUs + 1500000;
+      } else if (!nowMusicOpen && jukeNextUs > 0 && nowUs >= jukeNextUs) {
+        jukeNextUs = 0;
+        if (openNextJukebox(lastSongId))
+          lastSongId = music.currentId;
+      }
+    } else {
+      jukeNextUs = 0;
+    }
+    wasMusicOpen = music.isOpen();
+    musicPlaying = wasMusicOpen;
+
     while (active() && head - tail < (volume ? 512u : 64u)) {
-      int mix = voices[0].next(50 + pace) + voices[1].next(100) +
-                voices[2].next(100) + voices[3].next(100);
+      int mix = chugVoice.next(50 + pace) + music.next() +
+                sfxVoices[0].next(100) + sfxVoices[1].next(100);
       unsigned w = head.load();
       ring[w % 1024] = 128 + std::clamp(mix * volume / 25600, -110, 110);
       head = w + 1;

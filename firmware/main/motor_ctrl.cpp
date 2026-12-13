@@ -1,7 +1,8 @@
-#include "pwm.h"
+#include "autopilot.h"
 #include "esp_timer.h"
 #include "motion.h"
 #include "pinout.h"
+#include "pwm.h"
 #include "train.h"
 
 static constexpr auto mode = LEDC_LOW_SPEED_MODE;
@@ -28,14 +29,24 @@ void controlTask(void *) {
   }
   float speed = 0;
   int idle = 0, ticks = 0, ledTick = 0, adcTick = 0, offTicks = 0, faultTicks = 0;
+  int unattendedTicks = 0, currentDuty = 0;
   int initialMv = batteryMv();
   float filteredMv = (initialMv >= 3000 && initialMv <= 4300) ? float(initialMv) : 3700.f;
   bool fault = false;
+  bool wasMoving = false, chugActive = false, prevAutopilot = false;
+  int64_t lastWhistleUs = -10000000, moveStartUs = 0;
+  Autopilot autopilot;
+  auto postSound = [](uint8_t cmd, uint8_t id) {
+    Sound s{cmd, id, 255};
+    xQueueSend(sounds, &s, 0);
+  };
   TickType_t last = xTaskGetTickCount();
   for (;;) {
+    const int64_t nowUs = esp_timer_get_time();
+    const int64_t nowMs = nowUs / 1000;
     // Sample ADC every 100 ms (5 ticks) using median-of-5 burst.
-    // Smooth slowly under motor/audio load so startup sag doesn't bounce the
-    // battery readout or false-trip the low-battery cutoff.
+    // Compensate for motor + audio IR voltage drop so displayed % stays steady
+    // under load, while still protecting the battery with a 2 s debounced cutoff.
     if (adcTick == 0) {
       int rawMv = batteryMv();
       if (rawMv < 1500) {
@@ -50,11 +61,15 @@ void controlTask(void *) {
         }
       } else {
         offTicks = 0;
-        const bool underLoad = (speed != 0.f) || playing.load();
-        const float alpha = underLoad ? 0.02f : 0.15f;
-        filteredMv += alpha * (float(rawMv) - filteredMv);
+        const bool underLoad = (currentDuty > 0) || playing.load();
+        const float compMv = float(rawMv) +
+                             (float(currentDuty) / 800.f) * 220.f +
+                             (playing.load() ? 40.f : 0.f);
+        const float alpha = underLoad ? 0.03f : 0.08f;
+        filteredMv += alpha * (compMv - filteredMv);
       }
-      const bool bad = (filteredMv < (fault ? 3450.f : 3250.f)) || (rawMv > 4350);
+      const bool bad = (filteredMv < (fault ? 3450.f : 3300.f)) ||
+                       (rawMv > 0 && rawMv < 3000) || (rawMv > 4350);
       if (bad) {
         if (++faultTicks >= 20) // 2.0 s continuous low/high voltage
           fault = true;
@@ -65,21 +80,77 @@ void controlTask(void *) {
     }
     adcTick = (adcTick + 1) % 5;
     int mv = static_cast<int>(std::lround(filteredMv));
-    bool lamp, connected;
+    bool lamp, connected, armedNow, keepRun, autoChug, depArr, juke, autoOn;
+    int autoBase = 45, capNow = 80;
     {
       std::lock_guard guard(state.lock);
-      state.watchdog(fault, esp_timer_get_time());
+      if (fault)
+        state.settings.flags &= ~feat::autopilot;
+      const uint8_t sf = state.settings.flags;
+      keepRun = (sf & feat::keepRunning) != 0;
+      autoChug = (sf & feat::autoChug) != 0;
+      depArr = (sf & feat::departArrival) != 0;
+      juke = (sf & feat::jukebox) != 0;
+      autoOn = (sf & feat::autopilot) != 0;
+      autoBase = state.settings.autopilotSpeed;
+      capNow = state.profile.cap;
+      state.watchdog(fault, nowUs, keepRun || autoOn);
       const auto p = state.profile;
-      const int goal = std::clamp(state.target, -int(p.cap), int(p.cap));
+      int goal = std::clamp(state.target, -int(p.cap), int(p.cap));
+      if (autoOn && !state.emergency) {
+        if (!prevAutopilot) {
+          auto act = autopilot.start(nowMs, uint32_t(nowUs));
+          if (act.sfxClip)
+            postSound(1, act.sfxClip);
+          if (act.ensureMusic && !musicPlaying.load()) {
+            jukeboxOn = true;
+            state.settings.flags |= feat::jukebox;
+            juke = true;
+            postSound(2, 8); // kick off playlist (falls back cleanly if absent)
+          }
+        }
+        auto act = autopilot.tick(nowMs, speed, autoBase, capNow);
+        goal = act.targetSpeed;
+        state.target = goal;
+        if (act.sfxClip)
+          postSound(1, act.sfxClip);
+      } else if (prevAutopilot) {
+        autopilot.stop();
+      }
+      prevAutopilot = autoOn;
+      const bool useAutoCurve = autoOn && !state.emergency;
       speed = state.emergency
                   ? 0
-                  : advance(speed, goal, p.accel, state.armed ? p.decel : 250,
-                            state.armed ? p.curve : 0);
+                  : advance(speed, goal, useAutoCurve ? 28 : p.accel,
+                            useAutoCurve ? 45 : (state.armed ? p.decel : 250),
+                            useAutoCurve ? 2 : (state.armed ? p.curve : 0));
       state.emergency = false;
       lamp = state.lamp;
       connected = state.connected;
-      mute = !state.armed;
+      armedNow = state.armed || autoOn;
+      mute = !armedNow;
     }
+    const bool moving = std::abs(speed) >= 1.f;
+    const bool wantChug = (autoChug || autoOn) && moving && armedNow;
+    if (wantChug && !chugActive) {
+      postSound(2, 3);
+      chugActive = true;
+    } else if (!wantChug && chugActive) {
+      postSound(3, 3);
+      chugActive = false;
+    }
+    if (moving && !wasMoving) {
+      moveStartUs = nowUs;
+      if (depArr && !autoOn && armedNow && nowUs - lastWhistleUs >= 8000000) {
+        postSound(1, 1);
+        lastWhistleUs = nowUs;
+      }
+    } else if (!moving && wasMoving) {
+      if (depArr && !autoOn && armedNow && nowUs - moveStartUs >= 3000000) {
+        postSound(1, 2);
+      }
+    }
+    wasMoving = moving;
     pace = std::lround(std::abs(speed));
     if (speed || playing) {
       idle = 0;
@@ -92,14 +163,26 @@ void controlTask(void *) {
       awake = false;
       gpio_set_level(pin::wake, 0);
     }
-    writePwm(LEDC_CHANNEL_0, speed > 0 ? duty(speed) : 0);
-    writePwm(LEDC_CHANNEL_1, speed < 0 ? duty(speed) : 0);
+    if (!connected && !autoOn && !moving && !playing.load()) {
+      if (++unattendedTicks >= 45000) { // 15 min idle without BLE -> sleep
+        mute = true;
+        awake = false;
+        gpio_set_level(pin::wake, 0);
+        returnToStandby();
+      }
+    } else {
+      unattendedTicks = 0;
+    }
+    currentDuty = duty(speed);
+    writePwm(LEDC_CHANNEL_0, speed > 0 ? currentDuty : 0);
+    writePwm(LEDC_CHANNEL_1, speed < 0 ? currentDuty : 0);
     {
       std::lock_guard guard(state.lock);
       state.data = {
           int8_t(std::lround(speed)), uint8_t(percentage(mv)), uint16_t(mv),
           uint8_t(lamp ? 255 : 0),
-          uint8_t(playing | (awake << 1) | (fault << 2) | (!state.armed << 3))};
+          uint8_t(playing | (awake << 1) | (fault << 2) | (!armedNow << 3) |
+                  (autoOn << 4) | (juke << 5) | (keepRun << 6))};
     }
     // Orange XIAO user LED (active-low):
     //   fault       -> fast blink (100 ms on / 100 ms off)

@@ -10,3 +10,9 @@ sdkconfig.old
 *.log
 test-results/
 playwright-report/
+firmware/audio-src/
+firmware/data/*.mp3
+firmware/data/banjomus.wav
+firmware/data/rudolf.wav
+firmware/data/driving.wav
+firmware/data/lastxmas.wav

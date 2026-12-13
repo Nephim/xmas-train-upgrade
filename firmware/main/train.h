@@ -7,11 +7,25 @@
 #include <cstdint>
 #include <mutex>
 
+namespace feat {
+constexpr uint8_t keepRunning = 1 << 0;
+constexpr uint8_t autoChug = 1 << 1;
+constexpr uint8_t departArrival = 1 << 2;
+constexpr uint8_t jukebox = 1 << 3;
+constexpr uint8_t autopilot = 1 << 4;
+} // namespace feat
+
 struct Profile {
   uint8_t accel = 30, decel = 50, curve = 2, cap = 80;
 };
+struct Settings {
+  uint8_t flags = feat::autoChug;
+  uint8_t autopilotSpeed = 45;
+  uint8_t reserved0 = 0;
+  uint8_t reserved1 = 0;
+};
 struct Sound {
-  uint8_t command, id, volume;
+  uint8_t command, id, volume; // volume == 255 keeps current volume
 };
 struct Telemetry {
   int8_t speed = 0;
@@ -19,18 +33,19 @@ struct Telemetry {
   uint16_t mv = 0;
   uint8_t lamp = 0, flags = 4;
 };
-static_assert(sizeof(Profile) == 4 && sizeof(Sound) == 3 &&
-              sizeof(Telemetry) == 6);
+static_assert(sizeof(Profile) == 4 && sizeof(Settings) == 4 &&
+              sizeof(Sound) == 3 && sizeof(Telemetry) == 6);
 
 struct Shared : Drive {
   std::mutex lock;
   Profile profile;
+  Settings settings;
   Telemetry data;
 };
 inline Shared state;
 inline QueueHandle_t sounds;
-inline std::atomic<bool> playing{false}, awake{false}, mute{true},
-    advertising{false};
+inline std::atomic<bool> playing{false}, musicPlaying{false}, awake{false},
+    mute{true}, advertising{false}, jukeboxOn{false};
 inline std::atomic<int> pace{0};
 void setupBattery();
 [[noreturn]] void returnToStandby();

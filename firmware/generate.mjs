@@ -7,7 +7,7 @@ const sin = (f, t) => Math.sin(2 * Math.PI * f * t);
 
 function clip(name, duration, sample) {
   const n = Math.round(duration * 16000),
-    b = Buffer.alloc(44 + 2 * n);
+    b = Buffer.alloc(44 + n);
   b.write("RIFF");
   b.writeUInt32LE(b.length - 8, 4);
   b.write("WAVEfmt ", 8);
@@ -15,16 +15,16 @@ function clip(name, duration, sample) {
   b.writeUInt16LE(1, 20);
   b.writeUInt16LE(1, 22);
   b.writeUInt32LE(16000, 24);
-  b.writeUInt32LE(32000, 28);
-  b.writeUInt16LE(2, 32);
-  b.writeUInt16LE(16, 34);
+  b.writeUInt32LE(16000, 28);
+  b.writeUInt16LE(1, 32);
+  b.writeUInt16LE(8, 34);
   b.write("data", 36);
-  b.writeUInt32LE(2 * n, 40);
+  b.writeUInt32LE(n, 40);
   for (let i = 0; i < n; i++) {
     const t = i / 16000;
     const env = Math.min(1, t * 120, (duration - t) * 60);
     const v = Math.max(-1, Math.min(1, sample(t) * env));
-    b.writeInt16LE(Math.round(24000 * v), 44 + i * 2);
+    b[44 + i] = Math.max(0, Math.min(255, Math.round(128 + 115 * v)));
   }
   writeFileSync(new URL("./data/" + name + ".wav", import.meta.url), b);
 }

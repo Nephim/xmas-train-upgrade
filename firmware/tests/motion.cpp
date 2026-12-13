@@ -1,3 +1,4 @@
+#include "../main/autopilot.h"
 #include "../main/motion.h"
 #include <cassert>
 int main() {
@@ -48,4 +49,26 @@ int main() {
     assert(duty(i)==duty(-i));
     assert(duty(i)>=0 && duty(i)<=800);
   }
+  // Keep-running mode survives watchdog silence/disconnect, but still stops on fault.
+  d.connected = true;
+  assert(d.command(0, 0, false, 900000, true));
+  assert(d.command(50, 0, false, 900001, true));
+  d.connected = false;
+  d.watchdog(false, 2000000, true);
+  assert(d.armed && d.target == 50);
+  d.watchdog(true, 2000001, true);
+  assert(!d.armed && d.target == 0 && d.emergency);
+  // Autopilot departs with whistle, cruises, then eventually stops at a station.
+  Autopilot ap;
+  auto init = ap.start(0, 42);
+  assert(init.sfxClip == 1 && init.ensureMusic);
+  bool sawCruise = false, sawStation = false;
+  float spd = 0;
+  for (int64_t t = 0; t < 180000; t += 20) {
+    auto a = ap.tick(t, spd, 45, 80);
+    spd = advance(spd, a.targetSpeed, 28, 45, 2);
+    if (ap.phase == Autopilot::Phase::Cruising && spd > 20) sawCruise = true;
+    if (ap.phase == Autopilot::Phase::StationPause) sawStation = true;
+  }
+  assert(sawCruise && sawStation);
 }

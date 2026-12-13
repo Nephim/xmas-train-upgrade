@@ -23,18 +23,23 @@ struct Drive {
     lamp = false;
     emergency |= immediate;
   }
-  void watchdog(bool fault, int64_t now) {
-    if (fault || !connected || now - lastControl >= 800000)
-      stop(fault);
+  void watchdog(bool fault, int64_t now, bool keepRunning = false) {
+    if (fault) {
+      stop(true);
+      return;
+    }
+    if (!keepRunning && (!connected || now - lastControl >= 800000))
+      stop(false);
   }
-  bool command(int speed, int flags, bool fault, int64_t now) {
-    watchdog(fault, now);
+  bool command(int speed, int flags, bool fault, int64_t now,
+               bool keepRunning = false) {
+    watchdog(fault, now, keepRunning);
     if (flags & 2) {
       stop(true);
       return true;
     }
     if (!connected || fault || speed < -100 || speed > 100 || flags > 1 ||
-        (!armed && speed != 0))
+        (!armed && !keepRunning && speed != 0))
       return false;
     armed = true;
     target = speed;

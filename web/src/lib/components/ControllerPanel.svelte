@@ -9,17 +9,23 @@
     notice,
     target,
     throttle,
+    stepThrottle,
     stop,
     lamp,
     toggleLamp,
     profile,
     changeProfile,
+    settings,
+    updateSettings,
+    toggleAutopilot,
     volume,
-    loop,
+    repeatMode,
+    wakeLockPref,
     musicLoop,
     sound,
   } from "../ble/trainClient";
-  let repeatMode = true;
+
+  let settingsOpen = false;
   $: online = $connectionState === "Connected";
   $: disabled = !online || $telemetry.fault || $telemetry.locked;
   $: battLevel = !online
@@ -30,6 +36,7 @@
         ? "mid"
         : "ok";
   $: battFill = online ? Math.max(0, Math.min(100, $telemetry.battery)) : 0;
+
   const read = (e: Event) =>
     Number((e.currentTarget as HTMLInputElement).value);
   const fields = [
@@ -37,26 +44,58 @@
     ["decel", "Deceleration"],
     ["cap", "Speed limit"],
   ] as const;
+
   const sfx = [
     { id: 1, icon: "♬", name: "Whistle" },
     { id: 2, icon: "♢", name: "Bell" },
-    { id: 3, icon: "↻", name: "Chug" },
   ];
   const songs = [
+    { id: 8, icon: "♪", name: "Banjomus" },
+    { id: 9, icon: "★", name: "Rudolf" },
+    { id: 10, icon: "❄", name: "Driving Home" },
+    { id: 11, icon: "♥", name: "Last Xmas" },
     { id: 4, icon: "✳", name: "Jingle Bells" },
-    { id: 5, icon: "★", name: "Merry Xmas" },
-    { id: 6, icon: "☽", name: "Silent Night" },
-    { id: 7, icon: "❄", name: "Deck Halls" },
+    { id: 5, icon: "✦", name: "Merry Xmas" },
+    { id: 6, icon: "☽", name: "Glade Jul" },
+    { id: 7, icon: "❖", name: "Deck Halls" },
   ];
+
   function triggerSong(id: number) {
-    if (repeatMode) {
+    if ($repeatMode || $settings.jukebox) {
       if ($musicLoop === id) sound(3, id);
       else sound(2, id);
     } else {
       sound(1, id);
     }
   }
+
+  function onKeydown(e: KeyboardEvent) {
+    if (!online) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      stop();
+    } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+      e.preventDefault();
+      stepThrottle(5);
+    } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+      e.preventDefault();
+      stepThrottle(-5);
+    } else if (e.key === "a" || e.key === "A") {
+      toggleAutopilot();
+    } else if (e.key === "1") {
+      sound(1, 1);
+    } else if (e.key === "2") {
+      sound(1, 2);
+    } else if (e.key >= "3" && e.key <= "9") {
+      const song = songs[Number(e.key) - 3];
+      if (song) triggerSong(song.id);
+    }
+  }
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 <header>
   <div class="brand">
@@ -67,18 +106,41 @@
     </div>
   </div>
   <div class="tools">
-    <span class="badge battery {battLevel}" title={online ? $telemetry.mv + " mV" : "Offline"}>
+    <span
+      class="badge battery {battLevel}"
+      title={online ? $telemetry.mv + " mV" : "Offline"}
+    >
       <svg class="batt-icon" viewBox="0 0 28 15" aria-hidden="true">
-        <rect x="1" y="1" width="22" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <rect
+          x="1"
+          y="1"
+          width="22"
+          height="13"
+          rx="2.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
         <rect x="24" y="4.5" width="3" height="6" rx="1" fill="currentColor" />
-        <rect class="batt-fill" x="3.5" y="3.5" width={(17 * battFill) / 100} height="8" rx="1" fill="currentColor" />
+        <rect
+          x="3.5"
+          y="3.5"
+          width={(17 * battFill) / 100}
+          height="8"
+          rx="1"
+          fill="currentColor"
+        />
       </svg>
-      <span>{online
-        ? $telemetry.battery + "% · " + ($telemetry.mv / 1000).toFixed(2) + " V"
-        : "— %"}</span>
+      <span
+        >{online
+          ? $telemetry.battery + "% · " + ($telemetry.mv / 1000).toFixed(2) + " V"
+          : "— %"}</span
+      >
     </span>
-    <button class="btn" aria-pressed={$lamp} {disabled} onclick={toggleLamp}
-      >☼ Virtual lamp</button
+    <button
+      class="btn"
+      aria-expanded={settingsOpen}
+      onclick={() => (settingsOpen = !settingsOpen)}>⚙ Settings</button
     >
     <button
       class="btn primary"
@@ -92,21 +154,127 @@
     >
   </div>
 </header>
+
 {#if $notice || (online && $telemetry.fault)}<p role="alert">
     {online && $telemetry.fault
-      ? "Drive locked. Check battery voltage and D0 wiring."
+      ? "Drive locked. Battery low or D0 wiring fault."
       : $notice}
   </p>{/if}
+
+{#if settingsOpen}
+  <section class="settings-panel" aria-label="Settings">
+    <div class="row">
+      <h2>Settings</h2>
+      <button class="btn mini" onclick={() => (settingsOpen = false)}
+        >Done</button
+      >
+    </div>
+    <div class="settings-grid">
+      <div class="settings-col">
+        <small>TRAIN &amp; AUDIO</small>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            checked={$settings.autoChug}
+            onchange={(e) =>
+              updateSettings({
+                autoChug: (e.currentTarget as HTMLInputElement).checked,
+              })}
+          />
+          <span>Auto-Chug with motor</span>
+        </label>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            checked={$settings.departArrival}
+            onchange={(e) =>
+              updateSettings({
+                departArrival: (e.currentTarget as HTMLInputElement).checked,
+              })}
+          />
+          <span>Departure whistle &amp; arrival bell</span>
+        </label>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            checked={$settings.keepRunning}
+            onchange={(e) =>
+              updateSettings({
+                keepRunning: (e.currentTarget as HTMLInputElement).checked,
+              })}
+          />
+          <span>Keep running when phone closes</span>
+        </label>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            checked={$wakeLockPref}
+            onchange={(e) =>
+              wakeLockPref.set((e.currentTarget as HTMLInputElement).checked)}
+          />
+          <span>Keep screen awake (Wake Lock)</span>
+        </label>
+        <button class="btn" aria-pressed={$lamp} {disabled} onclick={toggleLamp}
+          >☼ Virtual 3D lamp</button
+        >
+      </div>
+      <div class="settings-col">
+        <small>DRIVING PROFILE</small>
+        <div class="choices">
+          {#each Object.entries(presets) as [name, p]}
+            <button
+              class="btn"
+              aria-pressed={JSON.stringify(p) === JSON.stringify($profile)}
+              onclick={() => changeProfile(p)}>{name}</button
+            >
+          {/each}
+        </div>
+        {#each fields as [key, title]}
+          <label
+            >{title}<input
+              type="range"
+              min={key === "cap" ? 20 : 1}
+              max="100"
+              value={$profile[key]}
+              oninput={(e) => changeProfile({ ...$profile, [key]: read(e) })}
+            /><span>{$profile[key]}{key === "cap" ? "%" : ""}</span></label
+          >
+        {/each}
+        <label
+          >Curve<select
+            value={$profile.curve}
+            onchange={(e) => changeProfile({ ...$profile, curve: read(e) })}
+          >
+            <option value={0}>Linear</option><option value={1}
+              >Ease in/out</option
+            ><option value={2}>Heavy steam</option></select
+          ></label
+        >
+      </div>
+    </div>
+  </section>
+{/if}
+
 <div class="layout">
   <section class="view">
     <TrainCanvas />
-    <div class="tag" class:live={online}>● &nbsp;{$connectionState}</div>
+    <div class="tag" class:live={online}>
+      ● &nbsp;{$settings.autopilot ? "Autopilot" : $connectionState}
+    </div>
     <div class="meter">
       <small>LIVE DRIVE</small><strong
         >{online ? $telemetry.speed : "—"}<i>%</i></strong
       >
     </div>
+    <button
+      class="btn autopilot-btn"
+      aria-pressed={$settings.autopilot}
+      {disabled}
+      onclick={toggleAutopilot}
+      >★ {$settings.autopilot ? "Autopilot ON" : "Autopilot"}</button
+    >
   </section>
+
   <section class="drive">
     <div class="row">
       <h2>Throttle</h2>
@@ -126,6 +294,13 @@
     <div class="row">
       <small>REVERSE</small><small>0</small><small>FORWARD</small>
     </div>
+    <div class="quick-speeds">
+      <button class="btn" {disabled} onclick={() => stepThrottle(-5)}>−</button>
+      <button class="btn" {disabled} onclick={() => throttle(25)}>Slow</button>
+      <button class="btn" {disabled} onclick={() => throttle(50)}>Cruise</button>
+      <button class="btn" {disabled} onclick={() => throttle(80)}>Fast</button>
+      <button class="btn" {disabled} onclick={() => stepThrottle(5)}>+</button>
+    </div>
     <div class="actions">
       <button class="btn" {disabled} onclick={() => throttle(0)}
         >Coast to 0</button
@@ -135,28 +310,32 @@
       >
     </div>
   </section>
+
   <section class="sounds">
     <div class="row">
       <h2>Soundboard</h2>
-      <div class="sound-meta">
-        <small>{$telemetry.audio ? "● PLAYING" : "QUIET"}</small>
-        <button
-          class="btn mini"
-          aria-pressed={repeatMode}
-          {disabled}
-          onclick={() => (repeatMode = !repeatMode)}>↻ Loop songs</button
-        >
-        <button class="btn mini" {disabled} onclick={() => sound(4)}>Mute</button>
-      </div>
+      <small>{$telemetry.audio ? "● PLAYING" : "QUIET"}</small>
+    </div>
+    <div class="sound-bar">
+      <button
+        class="btn mini"
+        aria-pressed={$repeatMode}
+        {disabled}
+        onclick={() => repeatMode.update((v) => !v)}>↻ Loop</button
+      >
+      <button
+        class="btn mini"
+        aria-pressed={$settings.jukebox}
+        {disabled}
+        onclick={() => updateSettings({ jukebox: !$settings.jukebox })}
+        >♫ Jukebox</button
+      >
+      <button class="btn mini" {disabled} onclick={() => sound(4)}>Mute</button>
     </div>
     <fieldset {disabled}>
       <div class="effects sfx">
         {#each sfx as item}
-          <button
-            class="btn"
-            aria-pressed={item.id === 3 ? $loop : undefined}
-            onclick={() =>
-              item.id === 3 ? sound($loop ? 3 : 2, 3) : sound(1, item.id)}
+          <button class="btn" onclick={() => sound(1, item.id)}
             ><b>{item.icon}</b>{item.name}</button
           >
         {/each}
@@ -183,46 +362,15 @@
       >
     </fieldset>
   </section>
-  <section class="profiles">
-    <h2>Driving profile</h2>
-    <fieldset {disabled}>
-      <div class="choices">
-        {#each Object.entries(presets) as [name, p]}
-          <button
-            class="btn"
-            aria-pressed={JSON.stringify(p) === JSON.stringify($profile)}
-            onclick={() => changeProfile(p)}>{name}</button
-          >
-        {/each}
-      </div>
-      {#each fields as [key, title]}
-        <label
-          >{title}<input
-            type="range"
-            min={key === "cap" ? 20 : 1}
-            max="100"
-            value={$profile[key]}
-            oninput={(e) => changeProfile({ ...$profile, [key]: read(e) })}
-          /><span>{$profile[key]}{key === "cap" ? "%" : ""}</span></label
-        >
-      {/each}
-      <label
-        >Curve<select
-          value={$profile.curve}
-          onchange={(e) => changeProfile({ ...$profile, curve: read(e) })}
-        >
-          <option value={0}>Linear</option><option value={1}>Ease in/out</option
-          ><option value={2}>Heavy steam</option></select
-        ></label
-      >
-    </fieldset>
-  </section>
 </div>
+
 <footer>
   {online
     ? $telemetry.locked
       ? "Waiting for neutral…"
-      : "Keep this tab visible while driving."
+      : $settings.keepRunning || $settings.autopilot
+        ? "Keep-running active — safe to lock phone."
+        : "Auto-stop on tab close · Adjust in Settings."
     : "Switch on the train, then connect to XmasTrain."} &nbsp; · &nbsp;
   <a
     href="https://github.com/Nephim/xmas-train-upgrade/blob/main/docs/WIRING.md"

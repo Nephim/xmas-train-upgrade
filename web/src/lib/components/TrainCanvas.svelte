@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { telemetry } from "../ble/trainClient";
+  import { telemetry, whistleBurst } from "../ble/trainClient";
   let canvas: HTMLCanvasElement;
   let failed = false;
   onMount(() => {
@@ -140,13 +140,34 @@
             cylinder(0.14, 0.25, gold, x, y, z).rotation.x = Math.PI / 2;
             wheels.push({ pivot, r });
           }
-        const steam = Array.from({ length: 18 }, () => {
+        const steam = Array.from({ length: 24 }, () => {
           const puff = mesh(new T.IcosahedronGeometry(0.13, 1), snow, 0, 0, 0);
           puff.visible = false;
           puff.material.transparent = true;
           puff.material.depthWrite = false;
           return { puff, age: 2, drift: 0 };
         });
+        // Gentle falling snow particles around the locomotive
+        const flakeCount = 200;
+        const flakePos = new Float32Array(flakeCount * 3);
+        const flakeSpeed = new Float32Array(flakeCount);
+        for (let i = 0; i < flakeCount; i++) {
+          flakePos[i * 3] = (Math.random() - 0.5) * 16;
+          flakePos[i * 3 + 1] = Math.random() * 7;
+          flakePos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+          flakeSpeed[i] = 0.55 + Math.random() * 0.7;
+        }
+        const snowGeo = new T.BufferGeometry();
+        snowGeo.setAttribute("position", new T.BufferAttribute(flakePos, 3));
+        const snowMat = new T.PointsMaterial({
+          color: 0xffffff,
+          size: 0.11,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+        });
+        const snowPoints = new T.Points(snowGeo, snowMat);
+        scene.add(snowPoints);
         const observer = new ResizeObserver(() => {
           let w = canvas.clientWidth,
             h = canvas.clientHeight,
@@ -161,7 +182,8 @@
         observer.observe(canvas);
         let last = performance.now(),
           previous = 0,
-          budget = 0;
+          budget = 0,
+          lastWhistle = $whistleBurst;
         renderer.setAnimationLoop((now) => {
           const dt = Math.max(0, Math.min(0.06, (now - last) / 1000));
           last = now;
@@ -170,8 +192,26 @@
             pivot.rotation.z -= (dt * speed * 4) / r;
           beam.intensity = $telemetry.lamp / 7;
           lamp.material.emissiveIntensity = $telemetry.lamp / 100;
-          budget += dt * Math.abs(speed) * 10 + Math.abs(speed - previous) * 4;
+          if ($whistleBurst !== lastWhistle) {
+            lastWhistle = $whistleBurst;
+            budget += 6;
+          }
+          budget += dt * Math.abs(speed) * 10 + Math.abs(speed - previous) * 5;
           previous = speed;
+          const posAttr = snowGeo.getAttribute("position") as import("three").BufferAttribute;
+          for (let i = 0; i < flakeCount; i++) {
+            let x = flakePos[i * 3] - dt * (0.3 + speed * 0.9);
+            let y = flakePos[i * 3 + 1] - dt * flakeSpeed[i];
+            if (y < -0.2) {
+              y = 6.8;
+              x = (Math.random() - 0.5) * 16;
+            }
+            if (x < -8) x += 16;
+            if (x > 8) x -= 16;
+            flakePos[i * 3] = x;
+            flakePos[i * 3 + 1] = y;
+          }
+          posAttr.needsUpdate = true;
           for (const p of steam) {
             if (p.age >= 1.4 && budget >= 1) {
               p.age = 0;
@@ -196,9 +236,9 @@
           observer.disconnect();
           renderer.setAnimationLoop(null);
           scene.traverse((o) => {
-            if (o instanceof T.Mesh) {
+            if (o instanceof T.Mesh || o instanceof T.Points) {
               o.geometry.dispose();
-              o.material.dispose();
+              (o.material as import("three").Material).dispose();
             }
           });
           renderer.dispose();
