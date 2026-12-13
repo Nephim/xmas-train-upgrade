@@ -19,7 +19,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Next is the [wired tone test](diagnostic/live/README.md#3-test-one-output-at-a-time) if wake caused no motion or sound. With wheels raised and 25 Ω in series with the speaker, enter `arm` at READY, wait for ARMED and enter `tone`. Record the audible result and minimum VM. Motor tests remain pending. If reopening the console, start with the switch OFF and both battery and USB connected. Use diagnostic/TrainUSB.cmd option 2.
+Next is one [forward pulse](diagnostic/live/README.md#3-test-one-output-at-a-time) with wheels clear after verifying motor isolation and current limits. Record motion, direction and minimum VM. Speaker output remains unresolved. If neither channel responds, check shared driver power and STBY at the module before increasing duty. If reopening the console, start with the switch OFF and both battery and USB connected. Use diagnostic/TrainUSB.cmd option 2.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|
@@ -30,6 +30,7 @@ Next is the [wired tone test](diagnostic/live/README.md#3-test-one-output-at-a-t
 | USB + battery, OFF | interactive | 3–8 mV inferred | 1–4 mV | 0 | Three console status responses in WAIT_RUN, with the last query after 5.5 seconds |
 | USB + battery, RUN | READY | 3893–3903 mV inferred | 1946–1951 mV | 0 | Builder console log. No direct driver voltage measurement reported. |
 | USB + battery, wake | COOLDOWN → READY | 3933 mV start, 3904 mV sampled minimum | 1966 mV start | 1 → 0 | 3001 ms from START to OUTPUTS OFF. Same boot ID throughout. Physical motion and sound observations pending. |
+| USB + battery, tone ×3 | COOLDOWN → READY | 3914, 3915, 3920 mV sampled minima | 1968, 1957, 1969 mV at start | 1 → 0 each time | Builder heard nothing. All three commands lasted 251 ms with the same boot ID. No speaker voltage measurement yet. |
 
 | Installation milestone | Evidence still needed |
 |---|---|
