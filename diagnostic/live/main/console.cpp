@@ -2,11 +2,14 @@
 #include "session.h"
 #include "driver/ledc.h"
 #include "driver/usb_serial_jtag.h"
+#include "hal/usb_serial_jtag_ll.h"
+#include "freertos/queue.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_timer.h"
 #include <algorithm>
 #include <cstdio>
+#include <unistd.h>
 
 namespace {
 using check::Test;
@@ -15,6 +18,8 @@ constexpr gpio_num_t pins[] = {pin::forward, pin::reverse, pin::audioPlus, pin::
 adc_oneshot_unit_handle_t unit;
 adc_cali_handle_t cal;
 esp_timer_handle_t cutoff;
+struct Report { char text[250]; };
+QueueHandle_t reports;
 check::Session session;
 Test running = Test::None;
 int vm = -1, minimum = -1;
@@ -78,18 +83,27 @@ void setupOutputs() {
   }
 }
 
+// Use the same IDF console as the passive diagnostic. Keep even a slow or
+// unplugged serial console out of the task that enforces the pulse deadline.
+void writer(void *) {
+  Report report;
+  for (;;) {
+    if (xQueueReceive(reports, &report, portMAX_DELAY) == pdTRUE)
+      write(STDOUT_FILENO, report.text, strlen(report.text));
+  }
+}
+
 void transmit(const char *event) {
-  char message[250];
+  Report report{};
   const auto now = nowMs();
   const char *state = session.fault ? "PIN_FAULT" :
       running != Test::None ? check::name(running) :
       !session.sawOff ? "NEED_OFF" : now < session.cooldown ? "COOLDOWN" :
       !session.ready(now) ? "WAIT_RUN" : session.armedUntil > now ? "ARMED" : "READY";
-  snprintf(message, sizeof(message),
-      "TRAIN-USB %s | %s | D0=%d VM=%d lastMin=%d mV | STBY=%d\r\n",
+  snprintf(report.text, sizeof(report.text),
+      "TRAIN-USB %s | %s | D0=%d VM=%d lastMin=%d mV | STBY=%d\n",
       event, state, vm < 0 ? -1 : vm / 2, vm, minimum, gpio_get_level(pin::wake));
-  // A blocked PC must never extend an output pulse.
-  usb_serial_jtag_write_bytes(message, strlen(message), 0);
+  xQueueSend(reports, &report, 0);
 }
 
 void apply() {
@@ -155,9 +169,10 @@ void receive(char c) {
 extern "C" void app_main() {
   setupOutputs();
   setupAdc();
-  usb_serial_jtag_driver_config_t usb = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
-  usb.tx_buffer_size = 2048;
-  ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+  reports = xQueueCreate(8, sizeof(Report));
+  if (!reports || xTaskCreate(writer, "reports", 4096, nullptr, 1, nullptr) != pdPASS)
+    abort();
+  vTaskPrioritySet(nullptr, 6);
   int64_t nextReport = 0;
   for (;;) {
     vm = voltage();
@@ -170,8 +185,9 @@ extern "C" void app_main() {
       fault = true;
     session.sample(now, vm, usb_serial_jtag_is_connected(), fault);
     apply();
-    char buf[32];
-    int count = usb_serial_jtag_read_bytes(buf, sizeof(buf), 0);
+    // Poll the native S3 FIFO. No interrupt-driven USB driver owns this port.
+    uint8_t buf[64];
+    int count = usb_serial_jtag_ll_read_rxfifo(buf, sizeof(buf));
     for (int i = 0; i < count; ++i) receive(buf[i]);
     if (session.linked(now) && now >= nextReport) {
       transmit("SAMPLE");

@@ -44,7 +44,9 @@ def console(link):
     line = ""
     last_state = None
     pending = bytearray()
-    last_packet = time.monotonic()
+    started = time.monotonic()
+    last_packet = None
+    requested = False
     next_ping = 0
     skip_key = False
     link.write(b"!\n")
@@ -54,8 +56,6 @@ def console(link):
             if now >= next_ping:
                 link.write(b".\n")
                 next_ping = now + .1
-            if now - last_packet > 4:
-                sys.exit("No TRAIN-USB data. Switch OFF. Check port and firmware.")
             pending.extend(link.read(min(1024, link.in_waiting)))
             while b"\n" in pending:
                 raw, _, pending = pending.partition(b"\n")
@@ -63,6 +63,7 @@ def console(link):
                 if not msg.startswith("TRAIN-USB "):
                     continue
                 last_packet = now
+                requested = False
                 parts = msg.split(" | ")
                 state = parts[1] if len(parts) > 1 else None
                 if state != last_state or not msg.startswith("TRAIN-USB SAMPLE"):
@@ -71,6 +72,17 @@ def console(link):
                     print("> " + line, end="", flush=True)
             if len(pending) > 4096:
                 pending.clear()
+            quiet = now - (started if last_packet is None else last_packet)
+            if quiet >= 4:
+                reason = ("No interactive firmware reply received." if last_packet is None
+                          else "The train answered once or more, then USB reports stopped.")
+                sys.exit(reason + " Switch OFF. Close other monitors and check the wired test guide.")
+            if quiet >= 1.5 and not requested:
+                # Disarm before requesting a fresh report. Never replay a test.
+                link.write(b"!\nstatus\n")
+                requested = True
+                line = ""
+                print("\nUSB reports paused. STOP and status requested.")
             if not msvcrt.kbhit():
                 time.sleep(.01)
                 continue
@@ -92,6 +104,12 @@ def console(link):
                     return
                 if cmd == "help":
                     print(HELP)
+                elif (cmd in TESTS or cmd == "arm") and (
+                    last_packet is None or quiet >= 1.5 or
+                    last_state != ("READY" if cmd == "arm" else "ARMED")
+                ):
+                    link.write(b"!\n")
+                    print("Blocked. Wait for READY, enter arm, then wait for ARMED.")
                 elif cmd in TESTS or cmd in ("arm", "status", "stop"):
                     link.write((cmd + "\n").encode("ascii"))
                 elif cmd:
@@ -118,14 +136,15 @@ def main():
     if choice == "1":
         if not all((BUILD / path).is_file() for path in FILES[1::2]):
             sys.exit("Build diagnostic/live first. See live/README.md.")
-        print("Switch OFF. Unplug the battery. USB only. Close any other monitor.")
+        print("Switch OFF. Close any other monitor. On an already checked train the battery may stay connected.")
         port = select_port()
         if input("Type FLASH to replace the application on " + port + ": ") != "FLASH":
             return
         subprocess.run(TOOL + ["--port", port, "--baud", "460800", "write_flash",
                                "--flash_mode", "dio", "--flash_freq", "80m",
                                "--flash_size", "8MB"] + FILES, cwd=BUILD, check=True)
-        print("Flashed. Unplug USB. With switch OFF, connect the battery, then USB.")
+        print("Flashed. Leave the switch OFF. If both cables are connected, leave them in place.")
+        print("If the pack is unplugged, disconnect USB, connect the battery, then reconnect USB.")
         print("Run TrainUSB.cmd again and select 2. Keep wheels raised.")
     elif choice == "2":
         print("Only for the interactive train firmware. Switch OFF. Battery and USB connected.")

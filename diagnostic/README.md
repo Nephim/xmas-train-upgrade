@@ -52,7 +52,7 @@ Record the readings in [STATUS.md](../STATUS.md). This checks for plausible volt
 
 ## 4. Interactive USB tests
 
-After confirming the switch returns to one flash, use [TrainUSB.cmd and the wired test guide](live/README.md) for the next stage. This is separate firmware. Flash with the battery unplugged and the switch OFF. The wired interactive session uses both the battery and USB. Keep TrainCheck.cmd for returning to this passive test.
+After confirming the switch returns to one flash, use [TrainUSB.cmd and the wired test guide](live/README.md) for the next stage. This is separate firmware. Keep the switch OFF while flashing. The verified pack can stay connected. The wired interactive session uses both the battery and USB. Keep TrainCheck.cmd for returning to this passive test.
 
 ## 5. Returning to the normal controller
 

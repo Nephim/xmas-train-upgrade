@@ -6,16 +6,16 @@ The USB cable carries both serial data and charging power. The battery stays con
 
 ## 1. Flash once
 
-1. Close TrainCheck and other serial monitors. Switch OFF, unplug USB, unplug the battery and raise the wheels. Keep the shell open. Check the pouch is clear of screws, sharp edges and pressure.
-2. Connect USB alone. Open [TrainUSB.cmd](../TrainUSB.cmd) from the diagnostic folder on the prepared Windows PC. Select **1**, identify the XIAO COM port in Device Manager and type **FLASH**. This overwrites the passive program and writes the bootloader and partition table. Audio files are left untouched.
-3. After successful flashing, **unplug USB**. Leave the switch OFF, connect the battery to JST and plug USB back in. Keep slack in the cable so it cannot pull the train off its support.
+1. Close TrainCheck and other serial monitors. Switch OFF and raise the wheels. Keep the shell open. Check the pouch is clear of screws, sharp edges and pressure. Once the passive checks have passed and the switch cuts VM, the pack may stay connected for diagnostic firmware updates. Unplug both sources before any soldering.
+2. Connect USB. Open [TrainUSB.cmd](../TrainUSB.cmd) from the diagnostic folder on the prepared Windows PC. Select **1**, identify the XIAO COM port in Device Manager and type **FLASH**. This overwrites the passive program and writes the bootloader and partition table. Audio files are left untouched.
+3. If both cables are connected, leave them in place. If the battery is unplugged, unplug USB, connect JST with the switch OFF and reconnect USB. Keep slack in the cable so it cannot pull the train off its support.
 
 ## 2. Open the console
 
 1. Run TrainUSB.cmd again. Select **2**, enter the COM port and type **BATTERY** only if the protected pack is attached, wheels are raised and the switch is OFF. Option 2 opens the port without flashing.
 2. Keep OFF until **WAIT_RUN**. Enter `status`. D0 and VM should be near zero and STBY should read 0. Check VM and STBY at the driver with the meter if accessible.
 3. With the battery **and** USB connected, switch ON. Wait for **READY**. Enter `status` again. D0 should be about half VM. VM is estimated from D0, so compare with a direct meter reading. STBY should still be 0. Do not run loaded tests if readings disagree materially, the board resets or the cell warms.
-4. Type each command on a separate line and press Enter. Start with `arm` then `wake`. With a meter on STBY relative to GND, look for a brief rise to about 3.3 V and return to 0. Neither load should operate. If either does, switch OFF and inspect the wiring.
+4. Type each command on a separate line and press Enter. Start with `arm`, wait for **ARMED**, then type `wake`. With a meter on STBY relative to GND, look for a brief rise to about 3.3 V and return to 0. Neither load should operate. If either does, switch OFF and inspect the wiring.
 
 **Space, ! or Esc requests STOP without Enter.** The physical switch cuts driver power. Use it immediately for unexpected motion, buzzing, heating or a stuck console. Stop the test and disconnect power if safe. The wheels can coast. Do not run on the track with the USB cable attached.
 
@@ -47,6 +47,7 @@ Enter `stop`, switch OFF and use `status` to watch VM return toward zero. Enter 
 - PIN_FAULT indicates an unexpected pad level. Switch OFF and check the wiring. OUTPUTS OFF means the firmware removed drive, not that the mechanics passed.
 - A 2.5 s cooldown follows each action. Firmware monitors the USB connection, a 100 ms console heartbeat with 350 ms timeout and D0. A separate ESP timer drops STBY at the pulse deadline. Loss of the host requires seeing OFF again. No automatic battery-only fallback.
 - If the port is missing, close other monitors. With the pack unplugged and switch OFF use BOOT and RESET as described in the [passive guide](../README.md). A generic terminal does not supply the heartbeat.
+- If you see STOPPED / NEED_OFF followed by a timeout, the port answered at least once. Stay OFF. The revised firmware polls the USB input and uses a separate reporting task. Older interactive images need option 1 to install this change. The console sends STOP and requests a fresh reading after 1.5 seconds of silence. It closes after 4 seconds without a report. It never retries an output command. Confirm WAIT_RUN and several successful status requests before switching ON.
 - The tests exercise the power reading, driver enable, both motor directions and the speaker path. They do not test Bluetooth, audio files, the full mixer, the lamp, current, temperature, charger termination or battery-only runtime.
 
 ## Build and verification

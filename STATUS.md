@@ -2,7 +2,7 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-13 · Passive diagnostic returned to OFF.** The builder reports that the unpowered multimeter checks passed, followed by one flash in OFF, two in RUN and one again after a transition. The fit is very tight. Leave the lamp disconnected. Motor and audio are still untested. Cloudflare deployment remains deferred. The original brief is preserved in d4ca6e3.
+**2026-12-13 · Wired diagnostic verified in OFF.** After the passive OFF → RUN → OFF test the first interactive build timed out after STOPPED. Replaced the interrupt-driven serial path with polled input and a separate console writer. Flashed the revised app only on COM3 and verified the hash. Repeated status queries succeeded beyond the old timeout. No outputs armed. The fit is very tight. Leave the lamp disconnected. Motor and audio remain untested. Cloudflare deployment remains deferred.
 
 ## Completed locally
 
@@ -17,7 +17,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Use diagnostic/TrainUSB.cmd, option 1 with USB alone and switch OFF, then option 2 with battery and USB following the [wired test guide](diagnostic/live/README.md). Record status in OFF and RUN, compare with the meter and test wake first. Record lastMin and physical observations for tone and each motor direction. Disconnect power after testing. No Bluetooth required.
+Use diagnostic/TrainUSB.cmd option 2 directly with the switch OFF and both battery and USB connected. COM3 was released. Follow the [wired test guide](diagnostic/live/README.md). Wait for WAIT_RUN, switch ON and check status at READY against the meter before arming. Wake, tone and motor pulses are still pending.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|
@@ -25,6 +25,7 @@ Use diagnostic/TrainUSB.cmd, option 1 with USB alone and switch OFF, then option
 | Battery only, OFF | 1 | — | — | — | Expected low D0 pattern |
 | Battery only, RUN | 2 | — | — | — | Plausible D0 and low control inputs. No direct voltage measurements reported. |
 | Back to OFF | 1 | — | — | — | Builder counted two groups of 3 before settling. The passive firmware only emits 1, 2 or 4. Transition not identified. |
+| USB + battery, OFF | interactive | 3–8 mV inferred | 1–4 mV | 0 | Three console status responses in WAIT_RUN, with the last query after 5.5 seconds |
 
 | Installation milestone | Evidence still needed |
 |---|---|

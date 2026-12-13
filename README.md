@@ -4,7 +4,7 @@ A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, sound
 
 **Already assembled? Start with [the first-power checks and no-motion diagnostic](diagnostic/README.md).** Keep the battery and USB disconnected until the unpowered checks are complete. The original bulb is disconnected and D9 is unused.
 
-After the passive OFF → RUN → OFF check, use the [wired USB console](diagnostic/live/README.md) for voltage, driver wake, tone and short motor tests. Run `diagnostic\TrainUSB.cmd` on Windows. Flash on USB alone with the switch OFF. Connect the battery for the interactive session. Bluetooth is unused in both diagnostic builds.
+After the passive OFF → RUN → OFF check, use the [wired USB console](diagnostic/live/README.md) for voltage, driver wake, tone and short motor tests. Run `diagnostic\TrainUSB.cmd` on Windows. Keep the switch OFF during diagnostic updates. The verified pack can stay attached. Bluetooth is unused in both diagnostic builds.
 
 For assembly see the [direct installation guide](docs/WIRING.md#installation-order) and [three-page printable guide](docs/bench-sheet.pdf). The [checklist](docs/install.svg) covers each stage. Physical operation is awaiting in-train tests.
 
