@@ -67,8 +67,7 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
       return BLE_ATT_ERR_UNLIKELY;
     state.profile = {b[0], b[1], b[2], b[3]};
   } else if (id == 3) {
-    const bool canPlay =
-        state.armed || (state.settings.flags & feat::autopilot);
+    const bool canPlay = state.connected && !(state.data.flags & 4);
     if (b[0] > 4 || b[2] > 100 ||
         ((b[0] == 1 || b[0] == 2) && (b[1] < 1 || b[1] > 11 || !canPlay)))
       return BLE_ATT_ERR_UNLIKELY;

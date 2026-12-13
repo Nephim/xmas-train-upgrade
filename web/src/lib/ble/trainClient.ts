@@ -143,7 +143,7 @@ function update(value: DataView) {
   if (t.fault || t.locked) {
     target.set(0);
     lamp.set(false);
-    musicLoop.set(0);
+    if (t.fault) musicLoop.set(0);
     jobs = [];
     dirty = !t.fault;
   }
@@ -252,7 +252,6 @@ export function toggleLamp() {
 export function stop() {
   target.set(0);
   lamp.set(false);
-  musicLoop.set(0);
   if (get(settings).autopilot) {
     settings.update((s) => ({ ...s, autopilot: false }));
   }

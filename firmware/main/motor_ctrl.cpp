@@ -146,7 +146,9 @@ void controlTask(void *) {
       lamp = state.lamp;
       connected = state.connected;
       armedNow = state.armed || autoOn;
-      mute = !armedNow;
+      // Only mute audio on battery fault or when disconnected without keep-running.
+      // Motor STOP disarms drive without interrupting the playing song.
+      mute = fault || (!connected && !keepRun && !autoOn);
     }
     const bool moving = std::abs(speed) >= 1.f;
     const bool wantChug = (autoChug || autoOn) && moving && armedNow;

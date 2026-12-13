@@ -28,6 +28,7 @@
   let settingsOpen = false;
   $: online = $connectionState === "Connected";
   $: disabled = !online || $telemetry.fault || $telemetry.locked;
+  $: audioDisabled = !online || $telemetry.fault;
   $: battLevel = !online
     ? "off"
     : $telemetry.fault || $telemetry.battery < 20
@@ -316,7 +317,7 @@
       <h2>Soundboard</h2>
       <small>{$telemetry.audio ? "● PLAYING" : "QUIET"}</small>
     </div>
-    <fieldset {disabled}>
+    <fieldset disabled={audioDisabled}>
       <div class="sound-group">
         <div class="group-head">
           <small>SOUND EFFECTS</small>
@@ -339,18 +340,20 @@
             <button
               class="btn mini"
               aria-pressed={$repeatMode}
-              {disabled}
+              disabled={audioDisabled}
               onclick={() => repeatMode.update((v) => !v)}>↻ Loop</button
             >
             <button
               class="btn mini"
               aria-pressed={$settings.jukebox}
-              {disabled}
+              disabled={audioDisabled}
               onclick={() => updateSettings({ jukebox: !$settings.jukebox })}
               >♫ Jukebox</button
             >
-            <button class="btn mini stop-audio" {disabled} onclick={() => sound(4)}
-              >■ Stop</button
+            <button
+              class="btn mini stop-audio"
+              disabled={audioDisabled}
+              onclick={() => sound(4)}>■ Stop</button
             >
           </div>
         </div>
