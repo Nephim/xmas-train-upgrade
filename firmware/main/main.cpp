@@ -1,3 +1,4 @@
+#include "driver/usb_serial_jtag.h"
 #include "esp_sleep.h"
 #include "nvs_flash.h"
 #include "pinout.h"
@@ -6,6 +7,7 @@
 // Reboot into the pre-BLE wait loop so no old command survives OFF.
 [[noreturn]] void returnToStandby() {
   gpio_set_level(pin::wake, 0);
+  gpio_set_level(pin::led, 1); // active-low LED off
   ESP_ERROR_CHECK(esp_sleep_enable_timer_wakeup(250000));
   esp_deep_sleep_start();
 }
@@ -13,9 +15,12 @@
 extern "C" void app_main() {
   gpio_set_direction(pin::wake, GPIO_MODE_OUTPUT);
   gpio_set_level(pin::wake, 0);
+  gpio_set_direction(pin::led, GPIO_MODE_OUTPUT);
+  gpio_set_level(pin::led, 1); // active-low LED off
   setupBattery();
   // D0 reads the switched supply through the same 1:1 divider as telemetry.
   // No radio or PWM while waiting. Refresh the entire ADC window on each poll.
+  int usbBeats = 0;
   for (;;) {
     int mv = 0;
     for (int i = 0; i < 8; ++i) {
@@ -24,6 +29,22 @@ extern "C" void app_main() {
     }
     if (supplyPresent(mv))
       break;
+    // Stay awake for flashing when plugged into a USB host PC; light-sleep on
+    // battery or dumb USB chargers to keep standby drain low.
+    if (usb_serial_jtag_is_connected()) {
+      if (++usbBeats >= 4) { // brief 50 ms blip every ~2 s when ready on USB
+        usbBeats = 0;
+        gpio_set_level(pin::led, 0);
+        vTaskDelay(pdMS_TO_TICKS(50));
+        gpio_set_level(pin::led, 1);
+        vTaskDelay(pdMS_TO_TICKS(450));
+      } else {
+        vTaskDelay(pdMS_TO_TICKS(500));
+      }
+      continue;
+    }
+    usbBeats = 0;
+    gpio_set_level(pin::led, 1);
     ESP_ERROR_CHECK(esp_sleep_enable_timer_wakeup(500000));
     if (esp_light_sleep_start() != ESP_OK)
       vTaskDelay(pdMS_TO_TICKS(500));

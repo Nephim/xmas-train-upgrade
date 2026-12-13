@@ -1,6 +1,7 @@
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "train.h"
+#include <algorithm>
 
 static adc_oneshot_unit_handle_t unit;
 static adc_cali_handle_t cal;
@@ -22,19 +23,18 @@ void setupBattery() {
   ESP_ERROR_CHECK(adc_cali_create_scheme_curve_fitting(&c, &cal));
 }
 
+// Median-of-5 burst rejects single-sample PWM/switching noise on the 100k divider.
 int batteryMv() {
-  static int samples[8]{}, sum = 0, i = 0, count = 0;
-  int raw, mv;
-  if (adc_oneshot_read(unit, ADC_CHANNEL_0, &raw) != ESP_OK ||
-      adc_cali_raw_to_voltage(cal, raw, &mv) != ESP_OK)
-    return 0;
-  mv *= 2;
-  sum += mv - samples[i];
-  samples[i] = mv;
-  i = (i + 1) % 8;
-  if (count < 8)
-    ++count;
-  return mv < 3000 || mv > 4300 ? 0 : sum / count;
+  int v[5]{};
+  for (int i = 0; i < 5; ++i) {
+    int raw = 0, mv = 0;
+    if (adc_oneshot_read(unit, ADC_CHANNEL_0, &raw) != ESP_OK ||
+        adc_cali_raw_to_voltage(cal, raw, &mv) != ESP_OK)
+      return 0;
+    v[i] = mv * 2;
+  }
+  std::sort(v, v + 5);
+  return v[2];
 }
 
 int percentage(int mv) {

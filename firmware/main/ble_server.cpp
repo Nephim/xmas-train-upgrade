@@ -54,7 +54,7 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
     state.profile = {b[0], b[1], b[2], b[3]};
   } else {
     if (b[0] > 4 || b[2] > 100 ||
-        ((b[0] == 1 || b[0] == 2) && (b[1] < 1 || b[1] > 4 || !state.armed)))
+        ((b[0] == 1 || b[0] == 2) && (b[1] < 1 || b[1] > 7 || !state.armed)))
       return BLE_ATT_ERR_UNLIKELY;
     Sound s{b[0], b[1], b[2]};
     if (!xQueueSend(sounds, &s, 0))
@@ -80,6 +80,7 @@ void notify() {
 static void advertise();
 static int gap(ble_gap_event *e, void *) {
   if (e->type == BLE_GAP_EVENT_CONNECT && !e->connect.status) {
+    advertising = false;
     std::lock_guard guard(state.lock);
     state.connected = true;
   } else if (e->type == BLE_GAP_EVENT_SUBSCRIBE &&
@@ -114,6 +115,7 @@ static void advertise() {
       ble_gap_adv_rsp_set_fields(&scan) ||
       ble_gap_adv_start(address, nullptr, BLE_HS_FOREVER, &p, gap, nullptr))
     abort();
+  advertising = true;
 }
 void startBle() {
   ESP_ERROR_CHECK(nimble_port_init());

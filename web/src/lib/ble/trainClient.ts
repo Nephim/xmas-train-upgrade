@@ -11,14 +11,15 @@ import {
 const empty = () => decode(new DataView(new ArrayBuffer(6)));
 export const telemetry = writable(empty()),
   profile = writable(presets["Heavy Steam"]),
-  volume = writable(30);
+  volume = writable(70);
 export const connectionState = writable<"Offline" | "Connecting" | "Connected">(
   "Offline",
 );
 export const notice = writable(""),
   target = writable(0),
   lamp = writable(false),
-  loop = writable(false);
+  loop = writable(false),
+  musicLoop = writable(0);
 type Job = { index: number; bytes: Uint8Array<ArrayBuffer> };
 let device: BluetoothDevice | undefined,
   chars: BluetoothRemoteGATTCharacteristic[] = [];
@@ -45,6 +46,7 @@ export function disconnect() {
   target.set(0);
   lamp.set(false);
   loop.set(false);
+  musicLoop.set(0);
 }
 function fail(err: unknown) {
   disconnect();
@@ -57,6 +59,7 @@ function update(value: DataView) {
     target.set(0);
     lamp.set(false);
     loop.set(false);
+    musicLoop.set(0);
     jobs = [];
     dirty = !t.fault;
   }
@@ -127,6 +130,7 @@ export function stop() {
   target.set(0);
   lamp.set(false);
   loop.set(false);
+  musicLoop.set(0);
   jobs = [];
   urgent = true;
   dirty = true;
@@ -150,7 +154,16 @@ export function changeProfile(p: Profile) {
   enqueue({ index: 1, bytes: encode(p) }, true);
 }
 export function sound(command: number, id = 0) {
-  if (command === 2 || command === 3) loop.set(command === 2);
+  if (command === 2) {
+    if (id === 3) loop.set(true);
+    else musicLoop.set(id);
+  } else if (command === 3) {
+    if (id === 3 || id === 0) loop.set(false);
+    else musicLoop.set(0);
+  } else if (command === 4) {
+    loop.set(false);
+    musicLoop.set(0);
+  }
   enqueue(
     { index: 2, bytes: Uint8Array.of(command, id, get(volume)) },
     command === 0,

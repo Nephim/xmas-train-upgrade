@@ -185,6 +185,53 @@ input {
   flex: 1.6;
   min-height: 54px;
 }
+.badge.battery {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #0d272a;
+  font: 600 13px monospace;
+  white-space: nowrap;
+}
+.batt-icon {
+  width: 26px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.battery.ok {
+  color: #6ee7a8;
+  border-color: #2f7d58;
+}
+.battery.mid {
+  color: #fbbf24;
+  border-color: #8a6418;
+}
+.battery.low {
+  color: #f87171;
+  border-color: #9e3232;
+}
+.battery.off {
+  color: #87a6a3;
+}
+.sound-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn.mini {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.effects.sfx {
+  grid-template-columns: repeat(3, 1fr);
+}
+.effects.songs {
+  margin-top: 10px;
+}
 .effects {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

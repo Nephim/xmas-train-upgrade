@@ -58,6 +58,10 @@ inline float advance(float speed, int target, int accel, int decel, int curve) {
   return speed + std::clamp(target - speed, -delta, delta);
 }
 inline int duty(float speed) {
-  return static_cast<int>(std::min(std::abs(speed), 100.f) *
-                          5.f); // 500/1024 peak
+  const float mag = std::min(std::abs(speed), 100.f);
+  if (mag < 1.f)
+    return 0;
+  // Map 1..100% throttle to 160..800/1024 so low throttle immediately clears
+  // motor stiction instead of stalling and whining.
+  return static_cast<int>(160.f + mag * 6.4f);
 }

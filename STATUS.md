@@ -2,7 +2,9 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-13 · Fixed the wake cleanup panic.** The builder's second wake produced reset=panic. In build 6a3a79c, address 0x42006344 mapped to console.cpp line 134 after STBY was lowered. ESP-IDF 5.2.1 rejected ledc_set_duty_and_update because the fade service was absent. The diagnostic and driving firmware now use separate set and update calls with one writer per channel. Both built successfully. Only the diagnostic was flashed. The lamp remains disconnected and Cloudflare deployment is deferred.
+**2026-12-13 · Fixed silent WAV playback and switched motor to 100 Hz / 800/1024 peak duty.** `Voice::open()` in `firmware/main/audio_eng.cpp` checked `h[4] != 0x10001` instead of `h[4] != 16 || h[5] != 0x10001`, silently rejecting every WAV file. Motor PWM in `firmware/main/motor_ctrl.cpp` is now 100 Hz (10× longer ON pulses to reduce whine and overcome gearbox stiction) and `duty()` in `firmware/main/motion.h` peaks at 800/1024 (~78%). The web controller is deployed at https://xmas-train-upgrade.pages.dev/ and follows `main`.
+
+**2026-12-13 · Fixed the wake cleanup panic.** The builder's second wake produced reset=panic. In build 6a3a79c, address 0x42006344 mapped to console.cpp line 134 after STBY was lowered. ESP-IDF 5.2.1 rejected ledc_set_duty_and_update because the fade service was absent. The diagnostic and driving firmware now use separate set and update calls with one writer per channel. Both built successfully. Only the diagnostic was flashed. The lamp remains disconnected.
 
 ## Completed locally
 
@@ -51,7 +53,7 @@ The installed USB comparison diagnostic defaults to 1 kHz. At 460/1024 duty with
 | 8 kHz | 3923 mV | Sound only |
 | 20 kHz | 2181 mV | Inconclusive. Voltage cutoff about 5 ms after START. Switch timing unknown |
 
-Production now uses 1 kHz with the existing duty limit. Leave the USB diagnostic installed until ready to test the driving app. Next verify reverse at 1 kHz, startup under the production ramp, current and temperature before loaded trials. These results establish unloaded starting behavior only. USB was connected and voltage readings cannot establish efficiency.
+Production now uses 100 Hz with an 800/1024 (~78%) peak duty limit and the fixed WAV header validation. Next verify speaker playback, forward/reverse startup at low throttle, current and temperature before loaded trials. These results establish unloaded starting behavior only. USB was connected and voltage readings cannot establish efficiency.
 
 | Installation milestone | Evidence still needed |
 |---|---|

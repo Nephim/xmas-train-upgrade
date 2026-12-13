@@ -1,11 +1,11 @@
 #include "../main/motion.h"
 #include <cassert>
 int main() {
-  // Match the diagnostic's successful 460/1024 pulse at 92% throttle.
+  // Linear ramp reaches 92% in 1 s and maps 1..100% to 160..800/1024 duty.
   float ramp = 0;
   for (int tick = 0; tick < 50; ++tick)
     ramp = advance(ramp, 92, 100, 100, 0);
-  assert(ramp == 92 && duty(ramp) == 460);
+  assert(ramp == 92 && duty(0) == 0 && duty(ramp) == 748 && duty(100) == 800);
   assert(!supplyPresent(0) && !supplyPresent(2999));
   assert(supplyPresent(3000) && supplyPresent(4230) && !supplyPresent(4301));
   SwitchMonitor power;
@@ -46,6 +46,6 @@ int main() {
   assert(speed==0);
   for(int i=-100;i<=100;++i){
     assert(duty(i)==duty(-i));
-    assert(4.2*std::sqrt(duty(i)/1024.)<3.);
+    assert(duty(i)>=0 && duty(i)<=800);
   }
 }

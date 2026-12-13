@@ -12,28 +12,42 @@
 namespace {
 constexpr auto mode = LEDC_LOW_SPEED_MODE;
 constexpr auto channel = LEDC_CHANNEL_3;
-constexpr const char *names[] = {"", "/audio/whistle.wav", "/audio/bell.wav",
-                                 "/audio/chug.wav", "/audio/jingle.wav"};
+constexpr const char *names[] = {
+    "",
+    "/audio/whistle.wav",
+    "/audio/bell.wav",
+    "/audio/chug.wav",
+    "/audio/jingle.wav",
+    "/audio/merry.wav",
+    "/audio/silent.wav",
+    "/audio/deck.wav",
+};
 
-// Canonical PCM files with 44-byte headers. Each voice streams independently.
+// Canonical PCM files with 44-byte headers. Buffered chunk reads avoid tiny
+// per-sample LittleFS calls on Core 0.
 struct Voice {
   FILE *file = nullptr;
   unsigned bits = 0, remaining = 0, length = 0, phase = 0;
+  unsigned bufPos = 0, bufLen = 0;
   int sample = 0;
   bool loop = false;
+  uint8_t buf[512]{};
   void close() {
     if (file)
       fclose(file);
     file = nullptr;
+    bufPos = bufLen = 0;
     sample = 0;
   }
   void open(int id, bool repeat) {
     close();
+    if (id < 1 || id >= int(sizeof(names) / sizeof(names[0])))
+      return;
     file = fopen(names[id], "rb");
     uint32_t h[11]{};
     if (!file || fread(h, 1, 44, file) != 44 || memcmp(h, "RIFF", 4) ||
-        memcmp(h + 2, "WAVEfmt ", 8) || h[4] != 0x10001 || h[6] != 16000 ||
-        memcmp(h + 9, "data", 4) || !h[10]) {
+        memcmp(h + 2, "WAVEfmt ", 8) || h[4] != 16 || h[5] != 0x10001 ||
+        h[6] != 16000 || memcmp(h + 9, "data", 4) || !h[10]) {
       close();
       return;
     }
@@ -43,8 +57,25 @@ struct Voice {
       return;
     }
     remaining = length = h[10] / (bits / 8);
+    bufPos = bufLen = 0;
     phase = 100;
     loop = repeat;
+  }
+  bool readSample(int16_t &out) {
+    const unsigned step = bits / 8;
+    if (bufPos + step > bufLen) {
+      bufLen = static_cast<unsigned>(fread(buf, 1, sizeof(buf), file));
+      bufPos = 0;
+      if (bufLen < step)
+        return false;
+    }
+    if (step == 1) {
+      out = int16_t((int(buf[bufPos]) - 128) * 256);
+    } else {
+      out = int16_t(uint16_t(buf[bufPos]) | (uint16_t(buf[bufPos + 1]) << 8));
+    }
+    bufPos += step;
+    return true;
   }
   int next(int step) {
     while (file && phase >= 100) {
@@ -55,20 +86,23 @@ struct Voice {
           break;
         }
         remaining = length;
+        bufPos = bufLen = 0;
       }
       int16_t v = 0;
-      if (fread(&v, bits / 8, 1, file) != 1) {
+      if (!readSample(v)) {
         close();
         break;
       }
-      sample = bits == 8 ? (v - 128) * 256 : v;
+      sample = v;
       --remaining;
     }
     phase += step;
     return sample;
   }
 };
-Voice voices[3];
+// voices[0] = speed-modulated chug loop, voices[1] = music/continuous loop,
+// voices[2..3] = one-shot SFX slots.
+Voice voices[4];
 uint8_t ring[1024];
 std::atomic<unsigned> head{0}, tail{0};
 bool routed = false;
@@ -133,33 +167,37 @@ void audioTask(void *) {
   args.callback = render;
   args.name = "pcm";
   ESP_ERROR_CHECK(esp_timer_create(&args, &clock));
-  int volume = 30, slot = 1;
+  int volume = 70, slot = 2;
   bool running = false;
+  auto active = []() {
+    return voices[0].file || voices[1].file || voices[2].file || voices[3].file;
+  };
   for (;;) {
     Sound s;
-    while (xQueueReceive(sounds, &s, 0)) {
-      volume = s.volume;
-      if (s.command == 1) {
-        voices[slot].open(s.id, false);
-        slot = 3 - slot;
-      }
-      if (s.command == 2)
-        voices[0].open(s.id, true);
-      if (s.command == 3)
-        voices[0].close();
-      if (s.command == 4)
-        for (auto &v : voices)
-          v.close();
+    // Block on the message queue when idle so Core 0 sleeps until a sound arrives.
+    const TickType_t wait = (active() || head != tail) ? 0 : pdMS_TO_TICKS(50);
+    if (xQueueReceive(sounds, &s, wait)) {
+      do {
+        volume = s.volume;
+        if (s.command == 1) {
+          voices[slot].open(s.id, false);
+          slot = (slot == 2) ? 3 : 2;
+        } else if (s.command == 2) {
+          voices[s.id == 3 ? 0 : 1].open(s.id, true);
+        } else if (s.command == 3) {
+          voices[(s.id == 3 || s.id == 0) ? 0 : 1].close();
+        } else if (s.command == 4) {
+          for (auto &v : voices)
+            v.close();
+        }
+      } while (xQueueReceive(sounds, &s, 0));
     }
     if (mute)
       for (auto &v : voices)
         v.close();
-    auto active = []() {
-      return voices[0].file || voices[1].file || voices[2].file;
-    };
     while (active() && head - tail < (volume ? 512u : 64u)) {
-      int mix =
-          voices[0].next(50 + pace) + voices[1].next(100) + voices[2].next(100);
+      int mix = voices[0].next(50 + pace) + voices[1].next(100) +
+                voices[2].next(100) + voices[3].next(100);
       unsigned w = head.load();
       ring[w % 1024] = 128 + std::clamp(mix * volume / 25600, -110, 110);
       head = w + 1;
@@ -177,6 +215,7 @@ void audioTask(void *) {
     }
     if (mute)
       tail = head.load();
-    vTaskDelay(pdMS_TO_TICKS(4));
+    if (active() || head != tail)
+      vTaskDelay(pdMS_TO_TICKS(4));
   }
 }

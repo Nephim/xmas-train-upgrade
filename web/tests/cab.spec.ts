@@ -61,7 +61,7 @@ test("cab sends commands, renders only reported drive and clears on disconnect",
   await page.evaluate(() => (window as any).report(-35));
   await expect(page.locator("strong")).toHaveText("-35%");
   await page.getByText("Whistle").click();
-  await expect.poll(writes).toContainEqual([2, 1, 1, 30]);
+  await expect.poll(writes).toContainEqual([2, 1, 1, 70]);
   await page.getByText("STOP", { exact: false }).first().click();
   await expect.poll(writes).toContainEqual([0, 0, 2]);
   await expect(throttle).toHaveValue("0");

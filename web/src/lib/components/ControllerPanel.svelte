@@ -16,10 +16,20 @@
     changeProfile,
     volume,
     loop,
+    musicLoop,
     sound,
   } from "../ble/trainClient";
+  let repeatMode = true;
   $: online = $connectionState === "Connected";
   $: disabled = !online || $telemetry.fault || $telemetry.locked;
+  $: battLevel = !online
+    ? "off"
+    : $telemetry.fault || $telemetry.battery < 20
+      ? "low"
+      : $telemetry.battery < 50
+        ? "mid"
+        : "ok";
+  $: battFill = online ? Math.max(0, Math.min(100, $telemetry.battery)) : 0;
   const read = (e: Event) =>
     Number((e.currentTarget as HTMLInputElement).value);
   const fields = [
@@ -27,7 +37,25 @@
     ["decel", "Deceleration"],
     ["cap", "Speed limit"],
   ] as const;
-  const effects = ["Whistle", "Bell", "Chug", "Jingle"];
+  const sfx = [
+    { id: 1, icon: "♬", name: "Whistle" },
+    { id: 2, icon: "♢", name: "Bell" },
+    { id: 3, icon: "↻", name: "Chug" },
+  ];
+  const songs = [
+    { id: 4, icon: "✳", name: "Jingle Bells" },
+    { id: 5, icon: "★", name: "Merry Xmas" },
+    { id: 6, icon: "☽", name: "Silent Night" },
+    { id: 7, icon: "❄", name: "Deck Halls" },
+  ];
+  function triggerSong(id: number) {
+    if (repeatMode) {
+      if ($musicLoop === id) sound(3, id);
+      else sound(2, id);
+    } else {
+      sound(1, id);
+    }
+  }
 </script>
 
 <header>
@@ -39,11 +67,16 @@
     </div>
   </div>
   <div class="tools">
-    <span class="badge" title={$telemetry.mv + " mV"}
-      >{online
+    <span class="badge battery {battLevel}" title={online ? $telemetry.mv + " mV" : "Offline"}>
+      <svg class="batt-icon" viewBox="0 0 28 15" aria-hidden="true">
+        <rect x="1" y="1" width="22" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <rect x="24" y="4.5" width="3" height="6" rx="1" fill="currentColor" />
+        <rect class="batt-fill" x="3.5" y="3.5" width={(17 * battFill) / 100} height="8" rx="1" fill="currentColor" />
+      </svg>
+      <span>{online
         ? $telemetry.battery + "% · " + ($telemetry.mv / 1000).toFixed(2) + " V"
-        : "— %"}</span
-    >
+        : "— %"}</span>
+    </span>
     <button class="btn" aria-pressed={$lamp} {disabled} onclick={toggleLamp}
       >☼ Virtual lamp</button
     >
@@ -105,17 +138,36 @@
   <section class="sounds">
     <div class="row">
       <h2>Soundboard</h2>
-      <small>{$telemetry.audio ? "● PLAYING" : "QUIET"}</small>
+      <div class="sound-meta">
+        <small>{$telemetry.audio ? "● PLAYING" : "QUIET"}</small>
+        <button
+          class="btn mini"
+          aria-pressed={repeatMode}
+          {disabled}
+          onclick={() => (repeatMode = !repeatMode)}>↻ Loop songs</button
+        >
+        <button class="btn mini" {disabled} onclick={() => sound(4)}>Mute</button>
+      </div>
     </div>
     <fieldset {disabled}>
-      <div class="effects">
-        {#each effects as name, i}
+      <div class="effects sfx">
+        {#each sfx as item}
           <button
             class="btn"
-            aria-pressed={i === 2 ? $loop : undefined}
+            aria-pressed={item.id === 3 ? $loop : undefined}
             onclick={() =>
-              i === 2 ? sound($loop ? 3 : 2, 3) : sound(1, i + 1)}
-            ><b>{["♬", "♢", "↻", "✳"][i]}</b>{name}</button
+              item.id === 3 ? sound($loop ? 3 : 2, 3) : sound(1, item.id)}
+            ><b>{item.icon}</b>{item.name}</button
+          >
+        {/each}
+      </div>
+      <div class="effects songs">
+        {#each songs as song}
+          <button
+            class="btn"
+            aria-pressed={$musicLoop === song.id}
+            onclick={() => triggerSong(song.id)}
+            ><b>{song.icon}</b>{song.name}</button
           >
         {/each}
       </div>
