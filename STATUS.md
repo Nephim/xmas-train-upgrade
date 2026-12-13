@@ -20,7 +20,7 @@ Build the permanent wiring in the open train. Start by labelling the original wi
 | Power | JST polarity, VM and D0 in both switch positions, VM decay, BLE wake time, charge LED and standby current |
 | Driver | Actual chip marking, STBY polarity, measured motor resistance, startup and loaded current, thermals |
 | Original bulb | Presumed incandescent. Keep ground, insulate feed. Determine operating voltage and current before selecting a series resistor. D9 and the app lamp feature are for an optional LED only. |
-| Sound | Verify complementary 62.5 kHz outputs and idle low, listen for dropouts under BLE load, check resistor and speaker temperature |
+| Sound | With 25 Ω in series on BO1, verify complementary 62.5 kHz outputs and idle low, listen for dropouts under BLE load, check resistor and speaker temperature |
 | Control | Test real phone pairing, STOP, disconnect, hidden tab, low battery with bench supply, reconnect and reversal |
 | Finish | Check Chrome/Edge, Android and Bluefy separately. Photograph routing, secure and insulate the assembly, check battery clearance and retest after closing the shell. |
 

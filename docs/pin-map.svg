@@ -59,7 +59,7 @@
 <path d="M704 464h103" stroke="#864cb1" stroke-width="4"/>
 <circle cx="704" cy="464" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
 <text x="678" y="471" text-anchor="end" class="pad">BO1</text>
-<text x="821" y="471" text-anchor="start" class="b">47 Ω  1 W  →  Speaker +</text>
+<text x="821" y="471" text-anchor="start" class="b">25 Ω  →  Speaker +</text>
 <path d="M456 515h-103" stroke="#24353f" stroke-width="4"/>
 <circle cx="456" cy="515" r="12" stroke="#ded5bd" stroke-width="5" fill="#24353f"/>
 <text x="482" y="522" text-anchor="start" class="pad">GND</text>

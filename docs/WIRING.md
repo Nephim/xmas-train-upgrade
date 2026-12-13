@@ -51,7 +51,7 @@ Both boards are shown component-side up. On the red driver the yellow component 
 
 If you establish the bulb's rated voltage and operating current, it can use the existing switch without a second switch. For a bulb rated below pack voltage, connect switched positive through a suitably sized series resistor to the isolated lamp lead. Choose at least (4.23 V − rated volts) / rated amps in ohms. Check resistor dissipation, cold-start current and temperature before closing the train. Cold filament resistance alone cannot establish the rating. This option lights whenever the main switch is on, including while stopped.
 
-For the 8 Ω speaker use 47 Ω rated 1 W in series. If your resistors are ordinary ¼ W parts, two 100 Ω ¼ W resistors **in parallel with each other** form a 50 Ω pair. Put that pair in series with the speaker. Each sees at most about 0.18 W at 4.23 V across the pair. Keep them separated for cooling and check temperature. Leave sound disconnected if the available ratings are unknown.
+For the 8 Ω speaker, connect **25 Ω** in series between BO1 and speaker +. Use a total power rating of 1 W. Connect speaker − directly to BO2. Leave sound disconnected if the resistor power rating is unknown.
 
 ## Do I need spare capacitors?
 
@@ -72,7 +72,7 @@ You can test the switch, XIAO and voltage divider with resistors alone. The draw
 | 4 | STBY | D3 / GPIO4 and 10 kΩ to ground | AO1 | Motor lead 1 |
 | 5 | BIN1 | D4 / GPIO5 | AO2 | Motor lead 2 |
 | 6 | BIN2 | D5 / GPIO6 | BO2 | Speaker − |
-| 7 | NC | Leave open | BO1 | 47 Ω 1 W then speaker + |
+| 7 | NC | Leave open | BO1 | 25 Ω then speaker + |
 | 8 | GND | Common ground | GND | Common ground |
 
 Check that the GND holes share continuity before wiring. One short, adequately rated driver return to pack negative suffices if they are common. Keep the return out of the sensitive D0 wiring.
@@ -86,7 +86,7 @@ Check that the GND holes share continuity before wiring. One short, adequately r
  AO1 ──●──── 3 V motor ──────●── AO2
        └─ original capacitor ┘
 
- BO1 ── 47 Ω 1 W ── 8 Ω speaker ── BO2
+ BO1 ── 25 Ω ── 8 Ω speaker ── BO2
 ```
 
 **Both motor leads and both speaker leads float.** Never tie a bridge output to GND, VM, another channel or a grounded scope clip. Use a differential probe or measure both outputs relative to circuit ground and subtract channels. Swap AO1/AO2 with power removed if forward goes backwards.

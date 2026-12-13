@@ -73,7 +73,7 @@
 <text x="1020" y="648" fill="#8044ad" font-size="22" text-anchor="start" font-weight="600">BO1</text>
 <rect x="639" y="621" width="122" height="40" rx="6" fill="#8044ad"/>
 <rect x="642" y="624" width="116" height="34" rx="4" fill="#fff6df"/>
-<text x="700" y="648" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">47 Ω  1 W</text>
+<text x="700" y="648" fill="#193447" font-size="19" text-anchor="middle" font-weight="600">25 Ω</text>
 <circle cx="88" cy="696" r="17" fill="#007b65"/>
 <text x="88" y="702" fill="white" font-size="17" text-anchor="middle" font-weight="600">5</text>
 <text x="120" y="703" fill="#193447" font-size="21" text-anchor="start" font-weight="600">Speaker −</text>
