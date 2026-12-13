@@ -1,12 +1,14 @@
 #include "pinout.h"
 #include "session.h"
 #include "driver/ledc.h"
-#include "driver/usb_serial_jtag.h"
 #include "hal/usb_serial_jtag_ll.h"
+#include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_timer.h"
+#include "esp_system.h"
+#include "esp_random.h"
 #include <algorithm>
 #include <cstdio>
 #include <unistd.h>
@@ -23,6 +25,21 @@ QueueHandle_t reports;
 check::Session session;
 Test running = Test::None;
 int vm = -1, minimum = -1;
+unsigned bootId;
+const char *resetName() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON: return "power-on";
+    case ESP_RST_SW: return "software";
+    case ESP_RST_PANIC: return "panic";
+    case ESP_RST_INT_WDT: return "interrupt-watchdog";
+    case ESP_RST_TASK_WDT: return "task-watchdog";
+    case ESP_RST_WDT: return "watchdog";
+    case ESP_RST_BROWNOUT: return "brownout";
+    case ESP_RST_USB: return "usb-reset";
+    case ESP_RST_EXT: return "external";
+    default: return "other";
+  }
+}
 int64_t nowMs() { return esp_timer_get_time() / 1000; }
 
 void setupAdc() {
@@ -99,10 +116,12 @@ void transmit(const char *event) {
   const char *state = session.fault ? "PIN_FAULT" :
       running != Test::None ? check::name(running) :
       !session.sawOff ? "NEED_OFF" : now < session.cooldown ? "COOLDOWN" :
+      vm > 200 && !session.ready(now) ? "CHECK_RUN" :
       !session.ready(now) ? "WAIT_RUN" : session.armedUntil > now ? "ARMED" : "READY";
   snprintf(report.text, sizeof(report.text),
-      "TRAIN-USB %s | %s | D0=%d VM=%d lastMin=%d mV | STBY=%d\n",
-      event, state, vm < 0 ? -1 : vm / 2, vm, minimum, gpio_get_level(pin::wake));
+      "TRAIN-USB %s | %s | D0=%d VM=%d lastMin=%d mV boot=%08x up=%lldms reset=%s guard=%s | STBY=%d\n",
+      event, state, vm < 0 ? -1 : vm / 2, vm, minimum, bootId,
+      static_cast<long long>(now), resetName(), session.guard, gpio_get_level(pin::wake));
   xQueueSend(reports, &report, 0);
 }
 
@@ -168,6 +187,7 @@ void receive(char c) {
 
 extern "C" void app_main() {
   setupOutputs();
+  bootId = esp_random();
   setupAdc();
   reports = xQueueCreate(8, sizeof(Report));
   if (!reports || xTaskCreate(writer, "reports", 4096, nullptr, 1, nullptr) != pdPASS)
@@ -183,7 +203,8 @@ extern "C" void app_main() {
       for (auto pin : pins) fault |= gpio_get_level(pin) != 0;
     if (running != Test::None && now < session.end && !gpio_get_level(pin::wake))
       fault = true;
-    session.sample(now, vm, usb_serial_jtag_is_connected(), fault);
+    // The host sends a heartbeat every 100 ms. Use that single link signal.
+    session.sample(now, vm, fault);
     apply();
     // Poll the native S3 FIFO. No interrupt-driven USB driver owns this port.
     uint8_t buf[64];

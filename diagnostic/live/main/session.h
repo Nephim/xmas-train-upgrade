@@ -30,6 +30,7 @@ struct Session {
   int64_t heartbeat = -10000, offSince = -1, runSince = -1;
   int64_t armedUntil = 0, end = 0, cooldown = 0;
   bool sawOff = false, fault = false;
+  const char *guard = "boot";
 
   bool linked(int64_t now) const { return now - heartbeat < 350; }
   bool ready(int64_t now) const {
@@ -41,17 +42,20 @@ struct Session {
     active = Test::None;
     armedUntil = 0;
   }
-  void sample(int64_t now, int mv, bool usb, bool pinFault) {
+  void sample(int64_t now, int mv, bool pinFault) {
     fault = pinFault;
-    if (!usb || !linked(now)) {
-      sawOff = false;
+    if (!linked(now)) {
+      if (sawOff || offSince >= 0) guard = "heartbeat";
       offSince = runSince = -1;
       stop(now);
       return;
     }
     if (mv >= 0 && mv <= 200 && !fault) {
       if (offSince < 0) offSince = now;
-      if (now - offSince >= 500) sawOff = true;
+      if (now - offSince >= 500) {
+        sawOff = true;
+        guard = "ok";
+      }
     } else offSince = -1;
     if (mv < 3500 || mv > 4250 || fault) {
       runSince = -1;
@@ -59,6 +63,7 @@ struct Session {
       return;
     }
     if (runSince < 0) runSince = now;
+    if (sawOff && now - runSince >= 600) guard = "ok";
     if (active != Test::None && now >= end) stop(now);
     if (now >= armedUntil) armedUntil = 0;
   }

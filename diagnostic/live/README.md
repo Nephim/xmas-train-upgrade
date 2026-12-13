@@ -42,11 +42,12 @@ Enter `stop`, switch OFF and use `status` to watch VM return toward zero. Enter 
 
 ## Interlocks and troubleshooting
 
-- NEED_OFF means the console must observe at least 500 ms of low voltage (estimated VM ≤ 200 mV). If the switch was already ON, switch OFF and wait.
-- The Windows console requests status with every heartbeat. It hides identical state reports unless you enter `status`. A return to NEED_OFF can mean a USB presence or heartbeat interruption even when supply voltage looks normal. Keep OFF until WAIT_RUN settles. If the warning repeats during RUN, stop testing, switch OFF and check the cable and USB port before arming again.
-- WAIT_RUN means OFF has been seen. READY requires 600 ms of continuous estimated VM between 3500 and 4250 mV. Borderline cells and ADC error may inhibit testing. Check the divider and actual pack voltage.
+- NEED_OFF means the firmware needs to see OFF once per boot for 500 ms (estimated VM ≤ 200 mV).
+- WAIT_RUN means OFF has been seen. CHECK_RUN means the switched voltage is being checked. READY requires 600 ms of continuous estimated VM between 3500 and 4250 mV. If CHECK_RUN persists, check the divider and actual pack voltage.
+- The console requests status every 100 ms and hides repeated states. Enter `status` for a fresh reading. A pause of 350 ms without a heartbeat stops and disarms the test. After a short interruption just wait for READY and arm again. No command resumes on its own.
+- Each report includes a boot identifier, uptime and the cause of the last boot. A repeated `reset` value is normal. If `boot` changes during a test, switch OFF, stop testing and save the log including any backtrace. A reboot clears lastMin and requires OFF again.
 - PIN_FAULT indicates an unexpected pad level. Switch OFF and check the wiring. OUTPUTS OFF means the firmware removed drive, not that the mechanics passed.
-- A 2.5 s cooldown follows each action. Firmware monitors the USB connection, a 100 ms console heartbeat with 350 ms timeout and D0. A separate ESP timer drops STBY at the pulse deadline. Loss of the host requires seeing OFF again. No automatic battery-only fallback.
+- A 2.5 s cooldown follows each action. Firmware monitors D0 and the heartbeat. A separate ESP timer drops STBY at the pulse deadline. No automatic battery-only fallback.
 - If the port is missing, close other monitors. With the pack unplugged and switch OFF use BOOT and RESET as described in the [passive guide](../README.md). A generic terminal does not supply the heartbeat.
 - If you see STOPPED / NEED_OFF followed by a timeout, the port answered at least once. Stay OFF. The revised firmware polls the USB input and uses a separate reporting task. Older interactive images need option 1 to install this change. The console sends STOP and requests a fresh reading after 1.5 seconds of silence. It closes after 4 seconds without a report. It never retries an output command. Confirm WAIT_RUN and several successful status requests before switching ON.
 - The tests exercise the power reading, driver enable, both motor directions and the speaker path. They do not test Bluetooth, audio files, the full mixer, the lamp, current, temperature, charger termination or battery-only runtime.

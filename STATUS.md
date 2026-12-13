@@ -2,11 +2,11 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-13 · Wired diagnostic reached READY.** The builder reported two USB pause warnings before RUN. The Windows console now polls status with the heartbeat. A 43-second OFF test on COM3 answered all seven explicit status requests without a pause warning. One transient NEED_OFF reset still occurred and recovered. Its cause is unresolved. No outputs were armed. Leave the disconnected lamp out of scope. Cloudflare deployment remains deferred.
+**2026-12-13 · USB recovery updated and flashed.** The builder reached READY and started wake at an estimated 3888 mV. STBY rose, then NEED_OFF appeared with lastMin back at -1. A reboot is possible. The old image also returned to NEED_OFF at idle. The original cause remains unconfirmed. Leave the disconnected lamp out of scope. Cloudflare deployment remains deferred.
 
 ## Completed locally
 
-- Built the separate [interactive USB image](diagnostic/live/README.md) with ESP-IDF 5.2.1. Replaced the interrupt-driven serial path with polled input and a separate writer. Flashed and verified the application on COM3. The subsequent Windows polling change needs no reflash.
+- Built and verified the [interactive USB image](diagnostic/live/README.md) with ESP-IDF 5.2.1. The heartbeat is now the sole link check. OFF is required once per boot. Native recovery and Python console tests passed. A 48-second OFF check on COM3 collected 487 reports with STBY low, one boot ID and successful recovery from a deliberate 0.8 s heartbeat pause. No output commands were sent during verification.
 
 - Built the separate [no-motion diagnostic](diagnostic/README.md) with ESP-IDF 5.2.1. Native reading tests and image integrity checks passed. The partition table matches the normal app. No device was flashed by the agent.
 
@@ -17,7 +17,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Use diagnostic/TrainUSB.cmd option 2 directly with the switch OFF and both battery and USB connected. COM3 was released. Follow the [wired test guide](diagnostic/live/README.md). Wait for WAIT_RUN, switch ON and check status at READY against the meter before arming. Wake, tone and motor pulses are still pending.
+Use diagnostic/TrainUSB.cmd option 2 directly with the switch OFF and both battery and USB connected. COM3 was released. Follow the [wired test guide](diagnostic/live/README.md). Wait for WAIT_RUN, switch ON and check status at READY. Verify that wake completes before trying sound or motion. If the boot ID changes, switch OFF and collect the reset reason and log.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|

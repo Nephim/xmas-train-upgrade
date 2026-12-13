@@ -89,7 +89,26 @@ with patch.dict(sys.modules, {"msvcrt": keyboard}), patch("time.monotonic", side
         patch("time.sleep"), contextlib.redirect_stdout(log):
     module["console"](link)
 assert "reports paused" not in log.getvalue()
-assert "Link interlock reset" in log.getvalue()
+assert "OFF check required again" in log.getvalue()
 assert log.getvalue().count("READ | WAIT_RUN") == 2
 assert set(link.sent) == {b"!\n", b".\nstatus\n"}
 print("Polled-only reports and interlock reset passed.")
+
+
+class Restart(Link):
+    def read(self, size):
+        boot = b"abc" if len(self.sent) < 5 else b"def"
+        return (b"TRAIN-USB READ | NEED_OFF | boot=" + boot +
+                b" up=100ms reset=panic guard=boot | STBY=0\n")
+
+
+link = Restart()
+clock = iter(i / 8 for i in range(90))
+keys = iter("quit\r")
+log = io.StringIO()
+with patch.dict(sys.modules, {"msvcrt": keyboard}), patch("time.monotonic", side_effect=clock), \
+        patch("time.sleep"), contextlib.redirect_stdout(log):
+    module["console"](link)
+assert log.getvalue().count("Controller restarted (panic)") == 1
+assert set(link.sent) == {b"!\n", b".\nstatus\n"}
+print("Restart detected even without a state change.")

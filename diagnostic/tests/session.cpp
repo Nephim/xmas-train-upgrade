@@ -4,7 +4,7 @@ using namespace check;
 
 static void tick(Session &s, int now, int mv = 3800) {
   s.command(".", now);
-  s.sample(now, mv, true, false);
+  s.sample(now, mv, false);
 }
 static Session ready() {
   Session s;
@@ -39,14 +39,21 @@ int main() {
     switch (fail) {
       case 0: tick(s, 1250, 3499); break;
       case 1: tick(s, 1250, 4251); break;
-      case 2: s.sample(1250, 3800, false, false); break;
-      case 3: s.sample(1250, 3800, true, true); break;
-      case 4: s.sample(1550, 3800, true, false); break;
+      case 2: tick(s, 1250, 0); break;
+      case 3: s.sample(1250, 3800, true); break;
+      case 4: s.sample(1550, 3800, false); break;
       case 5: s.command("stop", 1250); break;
       case 6: s.command("reverse", 1250); break;
       case 7: tick(s, 1250, -1); break;
     }
     assert(s.active == Test::None && !s.armedUntil);
+    if (fail == 4) {
+      assert(s.sawOff && !strcmp(s.guard, "heartbeat"));
+      for (int i = 1600; i <= 4200; i += 100) tick(s, i);
+      assert(s.ready(4200) && !strcmp(s.guard, "ok"));
+      s.command("wake", 4200);
+      assert(s.active == Test::None);
+    }
   }
   auto s = ready();
   s.command("arm", 1200);

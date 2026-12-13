@@ -43,6 +43,7 @@ def console(link):
     print("Leave the switch OFF until WAIT_RUN appears. Then switch ON for READY.")
     line = ""
     last_state = None
+    boot = None
     pending = bytearray()
     started = time.monotonic()
     last_packet = None
@@ -64,6 +65,9 @@ def console(link):
                 raw, _, pending = pending.partition(b"\n")
                 msg = raw.decode(errors="replace").strip()
                 if not msg.startswith("TRAIN-USB "):
+                    if any(s in msg for s in ("Guru Meditation", "Backtrace:", "Brownout",
+                                              "abort()", "assert failed", "ESP_ERROR_CHECK failed")):
+                        print("\n" + msg)
                     continue
                 parts = msg.split(" | ")
                 if len(parts) != 4 or parts[3] not in ("STBY=0", "STBY=1"):
@@ -71,12 +75,24 @@ def console(link):
                 last_packet = now
                 requested = False
                 state = parts[1]
+                fields = dict(x.split("=", 1) for x in parts[2].split() if "=" in x)
+                current = fields.get("boot")
+                restarted = current and boot and current != boot
+                if current:
+                    boot = current
                 is_read = parts[0] == "TRAIN-USB READ"
                 regular = is_read or parts[0] == "TRAIN-USB SAMPLE"
-                if state != last_state or not regular or (show_read and is_read):
+                if restarted or state != last_state or not regular or (show_read and is_read):
                     print("\r" + " " * 22 + "\r" + msg)
-                    if state == "NEED_OFF" and last_state not in (None, "NEED_OFF"):
-                        print("Link interlock reset. Switch OFF and wait for WAIT_RUN.")
+                    if restarted:
+                        print("Controller restarted (" + fields.get("reset", "unknown") +
+                              "). Switch OFF. Stop testing and save this log.")
+                        line = ""
+                    elif state == "NEED_OFF" and last_state not in (None, "NEED_OFF"):
+                        print("OFF check required again. Switch OFF and wait for WAIT_RUN.")
+                        line = ""
+                    elif fields.get("guard") == "heartbeat" and state in ("CHECK_RUN", "COOLDOWN"):
+                        print("Heartbeat paused. Disarmed. Wait for READY before arming again.")
                         line = ""
                     last_state = state
                     print("> " + line, end="", flush=True)
