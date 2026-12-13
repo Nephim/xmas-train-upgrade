@@ -38,7 +38,7 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
 | `D3` | `GPIO4` | DRV8833 `STBY` | Active-HIGH Driver Enable (LOW = sleep) |
 | `D4` | `GPIO5` | DRV8833 `BIN1` | Audio Class-D PWM (`+` phase) |
 | `D5` | `GPIO6` | DRV8833 `BIN2` | Audio Class-D PWM (`-` phase) |
-| `D9` | `GPIO8` | Optional Headlight LED | Headlight PWM (on/off) |
+| `D9` | `GPIO8` | Reserved for a future LED | Unconfigured. Lamp control is virtual only |
 
 ---
 

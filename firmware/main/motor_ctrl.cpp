@@ -15,8 +15,9 @@ void controlTask(void *) {
   timer.freq_hz = 1000;
   timer.clk_cfg = LEDC_AUTO_CLK;
   ESP_ERROR_CHECK(ledc_timer_config(&timer));
-  int pins[] = {pin::forward, pin::reverse, pin::lamp};
-  for (int i = 0; i < 3; i++) {
+  // The lamp is virtual only on the assembled train. Leave D9 unconfigured.
+  int pins[] = {pin::forward, pin::reverse};
+  for (int i = 0; i < 2; i++) {
     ledc_channel_config_t c{};
     c.gpio_num = pins[i];
     c.speed_mode = mode;
@@ -35,7 +36,7 @@ void controlTask(void *) {
       mute = true;
       awake = false;
       gpio_set_level(pin::wake, 0);
-      for (int i = 0; i < 3; ++i)
+      for (int i = 0; i < 2; ++i)
         ledc_stop(mode, ledc_channel_t(i), 0);
       vTaskDelay(pdMS_TO_TICKS(30));
       returnToStandby();
@@ -69,7 +70,6 @@ void controlTask(void *) {
     }
     writePwm(LEDC_CHANNEL_0, speed > 0 ? duty(speed) : 0);
     writePwm(LEDC_CHANNEL_1, speed < 0 ? duty(speed) : 0);
-    writePwm(LEDC_CHANNEL_2, lamp ? 1023 : 0);
     {
       std::lock_guard guard(state.lock);
       state.data = {

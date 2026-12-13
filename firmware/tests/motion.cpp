@@ -1,6 +1,11 @@
 #include "../main/motion.h"
 #include <cassert>
 int main() {
+  // Match the diagnostic's successful 460/1024 pulse at 92% throttle.
+  float ramp = 0;
+  for (int tick = 0; tick < 50; ++tick)
+    ramp = advance(ramp, 92, 100, 100, 0);
+  assert(ramp == 92 && duty(ramp) == 460);
   assert(!supplyPresent(0) && !supplyPresent(2999));
   assert(supplyPresent(3000) && supplyPresent(4230) && !supplyPresent(4301));
   SwitchMonitor power;

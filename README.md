@@ -6,13 +6,22 @@ A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, sound
 
 After the passive OFF → RUN → OFF check, use the [wired USB console](diagnostic/live/README.md) for voltage, driver wake, tone and short motor tests. Run `diagnostic\TrainUSB.cmd` on Windows. Keep the switch OFF during diagnostic updates. The verified pack can stay attached. Bluetooth is unused in both diagnostic builds.
 
-For assembly see the [direct installation guide](docs/WIRING.md#installation-order) and [three-page printable guide](docs/bench-sheet.pdf). The [checklist](docs/install.svg) covers each stage. Physical operation is awaiting in-train tests.
+For assembly see the [direct installation guide](docs/WIRING.md#installation-order) and [three-page printable guide](docs/bench-sheet.pdf). The [checklist](docs/install.svg) covers each stage. The wired diagnostic demonstrated a beep and five seconds of unloaded forward motion at 1 kHz.
 
 ![Controller running in Chrome](docs/controller.png)
 
 [Original train modifications](docs/mod.svg) · [Complete wiring](docs/complete.svg) · [Progress and handoff](STATUS.md) · [Specification and BLE packets](SPEC.md)
 
 ## Firmware
+
+### Already tested the assembled train on USB?
+
+1. Switch OFF, raise the wheels, attach the antenna and close TrainUSB. On the checked assembly the battery can stay connected for flashing.
+2. With the production build prepared on Windows, run [TrainProduction.cmd](TrainProduction.cmd) from the project root. Enter the XIAO port and type `FLASH`. This writes the current local build including audio. Rebuild after source changes.
+3. Wait for **Flash complete**, unplug USB, then switch ON. Open the [web controller](#web-controller) in Chrome and connect to **XmasTrain**. Verify the bell and STOP first.
+4. With wheels clear, select **Instant** and set the speed limit to **92%**. Full forward at this limit ramps to 460/1024 duty, the setting tested on USB. Heavy Steam defaults to an 80% limit. Stop promptly if stalled. Check reverse and disconnect behavior before track use. The lamp control affects the 3D model only.
+
+### Fresh build or first installation
 
 Use ESP-IDF **5.2.1** with ESP32-S3 tools and an 8 MB XIAO ESP32-S3. Open an ESP-IDF terminal at the repository root. Flash at installation step 4 with the shell open, antenna attached, D0 divider wired and power switch OFF. Unplug the battery and leave the driver and loads disconnected. Expect no BLE in standby.
 

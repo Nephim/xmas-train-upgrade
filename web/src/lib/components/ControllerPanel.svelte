@@ -45,7 +45,7 @@
         : "— %"}</span
     >
     <button class="btn" aria-pressed={$lamp} {disabled} onclick={toggleLamp}
-      >☼ Lamp</button
+      >☼ Virtual lamp</button
     >
     <button
       class="btn primary"

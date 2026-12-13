@@ -19,6 +19,8 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
+Production rebuilt with the 1 kHz motor timer and D9 unconfigured. Native motion tests, protocol tests, Svelte build, simulated Chrome control, image verification and TrainProduction.cmd cancellation passed. The [production flash guide](README.md#firmware) covers the prepared Windows build. The USB diagnostic remains installed. Real BLE, WAV playback, ramped drive, reverse and loaded operation still need physical verification.
+
 The first instrumented beep showed 0000. In ESP-IDF 5.2.1, gpio_set_direction after LEDC setup routed all four outputs back to plain GPIO. The flashed diagnostic now enables just the input buffers. The speaker works. Keep the per-channel readback check for future diagnostics. Production uses its own pin setup. Motor current remains unmeasured.
 
 | Test | LED group | VM | D0 | STBY | Notes |
