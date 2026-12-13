@@ -130,6 +130,10 @@ void controlTask(void *) {
           postSound(1, act.sfxClip);
       } else if (prevAutopilot) {
         autopilot.stop();
+        jukeboxOn = false;
+        state.settings.flags &= ~feat::jukebox;
+        juke = false;
+        postSound(4, 0); // stop autopilot song immediately
       }
       prevAutopilot = autoOn;
       const bool useAutoCurve = autoOn && !state.emergency;

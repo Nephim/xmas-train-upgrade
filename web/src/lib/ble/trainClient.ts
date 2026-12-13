@@ -291,10 +291,13 @@ export function updateSettings(patch: Partial<TrainSettings>) {
 }
 export function toggleAutopilot() {
   const on = !get(settings).autopilot;
-  updateSettings({ autopilot: on });
   if (on) {
+    updateSettings({ autopilot: true });
     whistleBurst.update((n) => n + 1);
   } else {
+    musicLoop.set(0);
+    updateSettings({ autopilot: false, jukebox: false });
+    sound(4);
     target.set(0);
     dirty = true;
     pump();

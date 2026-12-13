@@ -1,12 +1,15 @@
 #define MINIMP3_IMPLEMENTATION
 #define MINIMP3_ONLY_MP3
 #include "minimp3.h"
+#include "driver/gptimer.h"
 #include "esp_littlefs.h"
 #include "esp_rom_gpio.h"
 #include "esp_timer.h"
+#include "hal/ledc_ll.h"
 #include "pinout.h"
 #include "pwm.h"
 #include "soc/gpio_sig_map.h"
+#include "soc/ledc_struct.h"
 #include "train.h"
 #include <algorithm>
 #include <cstdio>
@@ -216,42 +219,45 @@ WavVoice chugVoice;
 WavVoice sfxVoices[2];
 MusicVoice music; // static in BSS (~13 KB fixed RAM)
 
-uint8_t ring[1024];
+constexpr unsigned kRingSize = 2048;
+constexpr unsigned kRingMask = kRingSize - 1;
+uint16_t ring[kRingSize];
 std::atomic<unsigned> head{0}, tail{0};
 bool routed = false;
-int64_t last = 0;
-int fraction = 0;
 
-// ESP timer task on core 0. Account for the half microsecond in each period.
-void render(void *) {
-  auto now = esp_timer_get_time();
-  if (!playing || mute || !awake) {
-    if (routed) {
-      ledc_stop(mode, channel, 0);
-      gpio_set_level(pin::audioMinus, 0);
-      esp_rom_gpio_connect_out_signal(pin::audioMinus, SIG_GPIO_OUT_IDX, false,
-                                      false);
-      routed = false;
-    }
-    last = now;
-    return;
+// Exact 16,000 Hz hardware timer ISR on Core 0: updates 10-bit 78.125 kHz LEDC
+// directly with <1 us jitter and zero FreeRTOS task scheduling crackle.
+bool IRAM_ATTR onSampleTimer(gptimer_handle_t, const gptimer_alarm_event_data_t *,
+                             void *) {
+  if (!playing.load(std::memory_order_relaxed) ||
+      mute.load(std::memory_order_relaxed) ||
+      !awake.load(std::memory_order_relaxed)) {
+    return false;
   }
-  fraction += int(std::min<int64_t>(now - last, 1000)) * 2;
-  last = now;
-  if (fraction < 125)
-    return;
-  fraction %= 125;
-  unsigned r = tail.load();
-  int value = 128;
-  if (r != head) {
-    value = ring[r % 1024];
-    tail = r + 1;
+  unsigned r = tail.load(std::memory_order_relaxed);
+  uint32_t value = 512;
+  if (r != head.load(std::memory_order_acquire)) {
+    value = ring[r & kRingMask];
+    tail.store(r + 1, std::memory_order_release);
   }
-  writePwm(channel, value);
-  if (!routed) {
+  ledc_ll_set_duty_int_part(&LEDC, mode, channel, value);
+  ledc_ll_set_duty_start(&LEDC, mode, channel, true);
+  ledc_ll_ls_channel_update(&LEDC, mode, channel);
+  return false;
+}
+
+void setAudioOutputs(bool enable) {
+  if (enable && !routed) {
+    writePwm(channel, 512);
     esp_rom_gpio_connect_out_signal(
         pin::audioMinus, LEDC_LS_SIG_OUT0_IDX + channel, true, false);
     routed = true;
+  } else if (!enable && routed) {
+    ledc_stop(mode, channel, 0);
+    gpio_set_level(pin::audioMinus, 0);
+    esp_rom_gpio_connect_out_signal(pin::audioMinus, SIG_GPIO_OUT_IDX, false,
+                                    false);
+    routed = false;
   }
 }
 
@@ -277,8 +283,10 @@ void audioTask(void *) {
   ledc_timer_config_t t{};
   t.speed_mode = mode;
   t.timer_num = LEDC_TIMER_1;
-  t.duty_resolution = LEDC_TIMER_8_BIT;
-  t.freq_hz = 62500;
+  // 80 MHz / 1024 = 78,125 Hz exact: 4x higher resolution (-12 dB noise floor)
+  // than 8-bit 62.5 kHz PWM.
+  t.duty_resolution = LEDC_TIMER_10_BIT;
+  t.freq_hz = 78125;
   t.clk_cfg = LEDC_AUTO_CLK;
   ESP_ERROR_CHECK(ledc_timer_config(&t));
   ledc_channel_config_t out{};
@@ -287,11 +295,24 @@ void audioTask(void *) {
   out.timer_sel = t.timer_num;
   out.gpio_num = pin::audioPlus;
   ESP_ERROR_CHECK(ledc_channel_config(&out));
-  esp_timer_handle_t clock;
-  esp_timer_create_args_t args{};
-  args.callback = render;
-  args.name = "pcm";
-  ESP_ERROR_CHECK(esp_timer_create(&args, &clock));
+  ledc_stop(mode, channel, 0);
+
+  // Hardware GPTimer at 2 MHz with 125-tick alarm = exact 16,000.000 Hz ISR.
+  gptimer_handle_t clock = nullptr;
+  gptimer_config_t tcfg{};
+  tcfg.clk_src = GPTIMER_CLK_SRC_DEFAULT;
+  tcfg.direction = GPTIMER_COUNT_UP;
+  tcfg.resolution_hz = 2000000;
+  ESP_ERROR_CHECK(gptimer_new_timer(&tcfg, &clock));
+  gptimer_alarm_config_t acfg{};
+  acfg.alarm_count = 125;
+  acfg.reload_count = 0;
+  acfg.flags.auto_reload_on_alarm = true;
+  ESP_ERROR_CHECK(gptimer_set_alarm_action(clock, &acfg));
+  gptimer_event_callbacks_t cbs{};
+  cbs.on_alarm = onSampleTimer;
+  ESP_ERROR_CHECK(gptimer_register_event_callbacks(clock, &cbs, nullptr));
+  ESP_ERROR_CHECK(gptimer_enable(clock));
   int volume = 70, slot = 0, lastSongId = kFirstSong - 1;
   bool running = false, wasMusicOpen = false;
   int64_t jukeNextUs = 0;
@@ -368,34 +389,36 @@ void audioTask(void *) {
     wasMusicOpen = music.isOpen();
     musicPlaying = wasMusicOpen;
 
-    static uint32_t ditherRng = 0x9e3779b9u;
-    while (active() && head - tail < (volume ? 512u : 64u)) {
+    while (active() && head - tail < (volume ? 1024u : 64u)) {
       int mix = chugVoice.next(50 + pace) + music.next() +
                 sfxVoices[0].next(100) + sfxVoices[1].next(100);
-      // TPDF triangular dither before 8-bit PWM quantization eliminates
-      // low-level "gramophone scratch" on quiet song decays.
-      ditherRng = ditherRng * 1664525u + 1013904223u;
-      int r1 = int((ditherRng >> 16) & 0xFF) - 128;
-      ditherRng = ditherRng * 1664525u + 1013904223u;
-      int r2 = int((ditherRng >> 16) & 0xFF) - 128;
-      int scaled = (mix * volume + (r1 + r2) * 50) / 25600;
-      unsigned w = head.load();
-      ring[w % 1024] = 128 + std::clamp(scaled, -110, 110);
-      head = w + 1;
+      // Scale 16-bit mixed sample directly to 10-bit LEDC (512 +/- 440).
+      int scaled = (mix * volume) / 6400;
+      unsigned w = head.load(std::memory_order_relaxed);
+      ring[w & kRingMask] = uint16_t(512 + std::clamp(scaled, -440, 440));
+      head.store(w + 1, std::memory_order_release);
     }
     if (!volume)
-      tail = head.load();
-    playing = !mute && volume && (active() || head != tail);
-    if (playing && !running) {
-      ESP_ERROR_CHECK(esp_timer_start_periodic(clock, 62));
-      running = true;
-    } else if (!playing && running) {
-      ESP_ERROR_CHECK(esp_timer_stop(clock));
-      render(nullptr);
-      running = false;
+      tail.store(head.load(std::memory_order_acquire), std::memory_order_release);
+    const bool wantPlay = !mute && volume && (active() || head != tail);
+    playing = wantPlay;
+    if (wantPlay && awake.load()) {
+      if (!routed)
+        setAudioOutputs(true);
+      if (!running) {
+        ESP_ERROR_CHECK(gptimer_start(clock));
+        running = true;
+      }
+    } else {
+      if (running) {
+        ESP_ERROR_CHECK(gptimer_stop(clock));
+        running = false;
+      }
+      if (routed)
+        setAudioOutputs(false);
     }
     if (mute)
-      tail = head.load();
+      tail.store(head.load(std::memory_order_acquire), std::memory_order_release);
     if (active() || head != tail)
       vTaskDelay(pdMS_TO_TICKS(4));
   }
