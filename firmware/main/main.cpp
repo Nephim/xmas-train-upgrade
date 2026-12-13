@@ -55,7 +55,7 @@ extern "C" void app_main() {
   if (!sounds ||
       xTaskCreatePinnedToCore(controlTask, "control", 4096, nullptr, 10,
                               nullptr, 1) != pdPASS ||
-      xTaskCreatePinnedToCore(audioTask, "audio", 8192, nullptr, 12, nullptr,
+      xTaskCreatePinnedToCore(audioTask, "audio", 24576, nullptr, 12, nullptr,
                               0) != pdPASS)
     abort();
   startBle();

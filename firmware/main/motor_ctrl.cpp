@@ -32,6 +32,8 @@ void controlTask(void *) {
   int unattendedTicks = 0, currentDuty = 0;
   int initialMv = batteryMv();
   float filteredMv = (initialMv >= 3000 && initialMv <= 4300) ? float(initialMv) : 3700.f;
+  float idleAnchorMv = filteredMv;
+  int idleStableTicks = 0;
   bool fault = false;
   bool wasMoving = false, chugActive = false, prevAutopilot = false;
   int64_t lastWhistleUs = -10000000, moveStartUs = 0;
@@ -45,8 +47,8 @@ void controlTask(void *) {
     const int64_t nowUs = esp_timer_get_time();
     const int64_t nowMs = nowUs / 1000;
     // Sample ADC every 100 ms (5 ticks) using median-of-5 burst.
-    // Compensate for motor + audio IR voltage drop so displayed % stays steady
-    // under load, while still protecting the battery with a 2 s debounced cutoff.
+    // Anchor to true resting OCV when idle; while moving, drift very slowly
+    // downward with gentle load compensation and never jump above resting OCV.
     if (adcTick == 0) {
       int rawMv = batteryMv();
       if (rawMv < 1500) {
@@ -61,17 +63,29 @@ void controlTask(void *) {
         }
       } else {
         offTicks = 0;
-        const bool underLoad = (currentDuty > 0) || playing.load();
-        const float compMv = float(rawMv) +
-                             (float(currentDuty) / 800.f) * 220.f +
-                             (playing.load() ? 40.f : 0.f);
-        const float alpha = underLoad ? 0.03f : 0.08f;
-        filteredMv += alpha * (compMv - filteredMv);
+        const bool motorOn = currentDuty > 0;
+        if (!motorOn && !playing.load()) {
+          if (idleStableTicks < 10) {
+            ++idleStableTicks; // wait ~1 s for LiPo voltage rebound
+          } else {
+            filteredMv += 0.10f * (float(rawMv) - filteredMv);
+            idleAnchorMv = filteredMv;
+          }
+        } else {
+          idleStableTicks = 0;
+          // At low duty (high stall current, low back-EMF) PWM pulses sag more
+          // than at 100% (high back-EMF). Use gentle flat compensation, clamp
+          // to resting anchor, and smooth slowly (~25 s) so gauge stays steady.
+          const float compMv = std::min(
+              idleAnchorMv,
+              float(rawMv) + (motorOn ? 90.f : 0.f) + (playing.load() ? 30.f : 0.f));
+          filteredMv += 0.004f * (compMv - filteredMv);
+        }
       }
       const bool bad = (filteredMv < (fault ? 3450.f : 3300.f)) ||
-                       (rawMv > 0 && rawMv < 3000) || (rawMv > 4350);
+                       (rawMv > 0 && rawMv < 2950) || (rawMv > 4350);
       if (bad) {
-        if (++faultTicks >= 20) // 2.0 s continuous low/high voltage
+        if (++faultTicks >= 30) // 3.0 s continuous low/high voltage
           fault = true;
       } else {
         faultTicks = 0;

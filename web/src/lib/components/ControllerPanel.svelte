@@ -316,40 +316,56 @@
       <h2>Soundboard</h2>
       <small>{$telemetry.audio ? "● PLAYING" : "QUIET"}</small>
     </div>
-    <div class="sound-bar">
-      <button
-        class="btn mini"
-        aria-pressed={$repeatMode}
-        {disabled}
-        onclick={() => repeatMode.update((v) => !v)}>↻ Loop</button
-      >
-      <button
-        class="btn mini"
-        aria-pressed={$settings.jukebox}
-        {disabled}
-        onclick={() => updateSettings({ jukebox: !$settings.jukebox })}
-        >♫ Jukebox</button
-      >
-      <button class="btn mini" {disabled} onclick={() => sound(4)}>Mute</button>
-    </div>
     <fieldset {disabled}>
-      <div class="effects sfx">
-        {#each sfx as item}
-          <button class="btn" onclick={() => sound(1, item.id)}
-            ><b>{item.icon}</b>{item.name}</button
-          >
-        {/each}
+      <div class="sound-group">
+        <div class="group-head">
+          <small>SOUND EFFECTS</small>
+        </div>
+        <div class="effects sfx">
+          {#each sfx as item}
+            <button class="btn" onclick={() => sound(1, item.id)}
+              ><b>{item.icon}</b>{item.name}</button
+            >
+          {/each}
+        </div>
       </div>
-      <div class="effects songs">
-        {#each songs as song}
-          <button
-            class="btn"
-            aria-pressed={$musicLoop === song.id}
-            onclick={() => triggerSong(song.id)}
-            ><b>{song.icon}</b>{song.name}</button
-          >
-        {/each}
+
+      <hr class="sound-divider" />
+
+      <div class="sound-group">
+        <div class="group-head">
+          <small>CHRISTMAS MUSIC</small>
+          <div class="sound-bar">
+            <button
+              class="btn mini"
+              aria-pressed={$repeatMode}
+              {disabled}
+              onclick={() => repeatMode.update((v) => !v)}>↻ Loop</button
+            >
+            <button
+              class="btn mini"
+              aria-pressed={$settings.jukebox}
+              {disabled}
+              onclick={() => updateSettings({ jukebox: !$settings.jukebox })}
+              >♫ Jukebox</button
+            >
+            <button class="btn mini stop-audio" {disabled} onclick={() => sound(4)}
+              >■ Stop</button
+            >
+          </div>
+        </div>
+        <div class="effects songs">
+          {#each songs as song}
+            <button
+              class="btn"
+              aria-pressed={$musicLoop === song.id}
+              onclick={() => triggerSong(song.id)}
+              ><b>{song.icon}</b>{song.name}</button
+            >
+          {/each}
+        </div>
       </div>
+
       <label
         >Volume<input
           type="range"

@@ -368,11 +368,19 @@ void audioTask(void *) {
     wasMusicOpen = music.isOpen();
     musicPlaying = wasMusicOpen;
 
+    static uint32_t ditherRng = 0x9e3779b9u;
     while (active() && head - tail < (volume ? 512u : 64u)) {
       int mix = chugVoice.next(50 + pace) + music.next() +
                 sfxVoices[0].next(100) + sfxVoices[1].next(100);
+      // TPDF triangular dither before 8-bit PWM quantization eliminates
+      // low-level "gramophone scratch" on quiet song decays.
+      ditherRng = ditherRng * 1664525u + 1013904223u;
+      int r1 = int((ditherRng >> 16) & 0xFF) - 128;
+      ditherRng = ditherRng * 1664525u + 1013904223u;
+      int r2 = int((ditherRng >> 16) & 0xFF) - 128;
+      int scaled = (mix * volume + (r1 + r2) * 50) / 25600;
       unsigned w = head.load();
-      ring[w % 1024] = 128 + std::clamp(mix * volume / 25600, -110, 110);
+      ring[w % 1024] = 128 + std::clamp(scaled, -110, 110);
       head = w + 1;
     }
     if (!volume)

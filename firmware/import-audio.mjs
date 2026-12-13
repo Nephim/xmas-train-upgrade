@@ -61,12 +61,12 @@ function verifyCanonicalWav(path) {
     b.readUInt32LE(16) === 16 &&
     b.readUInt32LE(20) === 0x00010001 &&
     b.readUInt32LE(24) === 16000 &&
-    b.readUInt16LE(34) === 8 &&
+    b.readUInt16LE(34) === 16 &&
     b.subarray(36, 40).toString("ascii") === "data" &&
     b.readUInt32LE(40) > 0;
   if (!ok) throw new Error(`Non-canonical WAV header in ${path}`);
-  const secs = (b.readUInt32LE(40) / 16000).toFixed(1);
-  console.log(`OK  ${path} (${(b.length / 1024).toFixed(0)} KB, ${secs}s, 16kHz 8-bit WAV)`);
+  const secs = (b.readUInt32LE(40) / 32000).toFixed(1);
+  console.log(`OK  ${path} (${(b.length / 1024).toFixed(0)} KB, ${secs}s, 16kHz 16-bit WAV)`);
 }
 
 for (const s of specs) {
@@ -82,7 +82,7 @@ for (const s of specs) {
   args.push("-i", inPath, "-af", s.filter, "-ac", "1", "-ar", "16000");
   if (s.type === "wav") {
     args.push(
-      "-c:a", "pcm_u8",
+      "-c:a", "pcm_s16le",
       "-map_metadata", "-1",
       "-fflags", "+bitexact",
       "-flags:a", "+bitexact",
@@ -91,7 +91,7 @@ for (const s of specs) {
   } else {
     args.push(
       "-c:a", "libmp3lame",
-      "-b:a", "40k",
+      "-b:a", "32k",
       "-map_metadata", "-1",
       "-id3v2_version", "0",
       "-write_xing", "0",

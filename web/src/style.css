@@ -267,18 +267,37 @@ label.toggle span {
   padding: 6px 4px;
   font-size: 13px;
 }
+.sound-group {
+  margin-top: 14px;
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sound-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 18px 0 6px;
+}
 .sound-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 6px;
 }
 .btn.mini {
-  min-height: 34px;
-  padding: 4px 12px;
+  min-height: 32px;
+  padding: 4px 11px;
   font-size: 12px;
 }
+.btn.mini.stop-audio {
+  background: #7d252b;
+  border-color: #c7545a;
+}
 .effects.sfx {
+  margin-top: 10px;
   grid-template-columns: repeat(2, 1fr);
 }
 .effects.songs {
