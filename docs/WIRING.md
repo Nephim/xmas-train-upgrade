@@ -1,5 +1,7 @@
 # Install the controller directly in the train
 
+**Already wired with both loads attached?** Use the [first-power diagnostic](../diagnostic/README.md) before the normal application. Keep the shell open and check for pressure on the pouch and pinched insulation. Leave the stock lamp disconnected.
+
 [Print the drawings and checklist](bench-sheet.pdf) · [Original wires](mod.svg) · [Complete circuit](complete.svg) · [Installation order](#installation-order)
 
 **Solder the final wiring with the train open.** Use short insulated wires between the boards. If it helps secure the resistors, use a small piece of your Veroboard for the permanent joints. The diagrams show electrical connections. Choose mounting positions after checking the actual space inside the shell.

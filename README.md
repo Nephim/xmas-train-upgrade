@@ -2,7 +2,9 @@
 
 A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, soundboard and live 3D locomotive. The controller communicates directly with the train. No cloud backend is required.
 
-**Start with the [direct installation guide](docs/WIRING.md#installation-order) and [three-page printable guide](docs/bench-sheet.pdf).** Wire the final assembly with the shell open. The [checklist](docs/install.svg) covers each power-up. Firmware and web builds pass. Physical operation is awaiting in-train tests.
+**Already assembled? Start with [the first-power checks and no-motion diagnostic](diagnostic/README.md).** Keep the battery and USB disconnected until the unpowered checks are complete. The original bulb is disconnected and D9 is unused.
+
+For assembly see the [direct installation guide](docs/WIRING.md#installation-order) and [three-page printable guide](docs/bench-sheet.pdf). The [checklist](docs/install.svg) covers each stage. Physical operation is awaiting in-train tests.
 
 ![Controller running in Chrome](docs/controller.png)
 

@@ -2,9 +2,11 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-12 · Ready for direct installation.** The original brief is preserved in d4ca6e3. Read [README](README.md) for reproduction and [WIRING](docs/WIRING.md) for the installation order. No firmware has been flashed and no hardware has been tested. Cloudflare deployment is intentionally deferred.
+**2026-12-13 · Assembled, first power pending.** The builder reports a very tight fit, accessible JST and USB, a multimeter and no lamp connection. Leave the lamp out of scope. Physical readings and flash status are unconfirmed. Cloudflare deployment remains deferred. The original brief is preserved in d4ca6e3.
 
 ## Completed locally
+
+- Built the separate [no-motion diagnostic](diagnostic/README.md) with ESP-IDF 5.2.1. Native reading tests and image integrity checks passed. The partition table matches the normal app. No device was flashed by the agent.
 
 - ESP-IDF 5.2.1 built the single-switch application and LittleFS image. Native tests include switch debounce and pack detection thresholds.
 - Native Visual Studio tests passed for drive limits, reversal, emergency stop, neutral interlock and command expiry.
@@ -13,13 +15,20 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Build the permanent wiring in the open train. Start by labelling the original wires and checking shell clearance. Flash at step 4, test power, add the driver, then the speaker and finally the motor. Update this log with readings after each step.
+Follow the [assembled-train checks](diagnostic/README.md) before the normal controller. Record pack polarity, clearance and unpowered checks first. Then log USB-only readings with the switch OFF and battery-only LED counts and meter readings in both positions. The diagnostic has no BLE, drive, sound or automatic sleep. Disconnect the pack after testing.
+
+| Test | LED group | VM | D0 | STBY | Notes |
+|---|---|---|---|---|---|
+| USB only, OFF | pending | — | — | — | Record TRAIN CHECK output |
+| Battery only, OFF | pending | — | — | — | Record pack voltage |
+| Battery only, RUN | pending | — | — | — | Wheels raised |
+| Back to OFF | pending | — | — | — | Wait for VM to decay |
 
 | Installation milestone | Evidence still needed |
 |---|---|
 | Power | JST polarity, VM and D0 in both switch positions, VM decay, BLE wake time, charge LED and standby current |
 | Driver | Actual chip marking, STBY polarity, measured motor resistance, startup and loaded current, thermals |
-| Original bulb | Presumed incandescent. Keep ground, insulate feed. Determine operating voltage and current before selecting a series resistor. D9 and the app lamp feature are for an optional LED only. |
+| Original bulb | Deferred. Leave D9 unused and loose conductors individually insulated. |
 | Sound | With 25 Ω in series on BO1, verify complementary 62.5 kHz outputs and idle low, listen for dropouts under BLE load, check resistor and speaker temperature |
 | Control | Test real phone pairing, STOP, disconnect, hidden tab, low battery with bench supply, reconnect and reversal |
 | Finish | Check Chrome/Edge, Android and Bluefy separately. Photograph routing, secure and insulate the assembly, check battery clearance and retest after closing the shell. |
