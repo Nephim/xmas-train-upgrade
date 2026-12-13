@@ -31,10 +31,10 @@ struct Telemetry {
   int8_t speed = 0;
   uint8_t percent = 0;
   uint16_t mv = 0;
-  uint8_t lamp = 0, flags = 4;
+  uint8_t lamp = 0, flags = 4, song = 0, reserved = 0;
 };
 static_assert(sizeof(Profile) == 4 && sizeof(Settings) == 4 &&
-              sizeof(Sound) == 3 && sizeof(Telemetry) == 6);
+              sizeof(Sound) == 3 && sizeof(Telemetry) == 8);
 
 struct Shared : Drive {
   std::mutex lock;
@@ -46,6 +46,7 @@ inline Shared state;
 inline QueueHandle_t sounds;
 inline std::atomic<bool> playing{false}, musicPlaying{false}, awake{false},
     mute{true}, advertising{false}, jukeboxOn{false};
+inline std::atomic<uint8_t> currentSong{0};
 inline std::atomic<int> pace{0};
 void setupBattery();
 [[noreturn]] void returnToStandby();

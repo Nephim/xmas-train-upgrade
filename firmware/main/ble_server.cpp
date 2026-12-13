@@ -36,7 +36,7 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
                  ? BLE_ATT_ERR_INSUFFICIENT_RES
                  : 0;
     if (id == 4)
-      return os_mbuf_append(ctx->om, &state.data, 6)
+      return os_mbuf_append(ctx->om, &state.data, sizeof(state.data))
                  ? BLE_ATT_ERR_INSUFFICIENT_RES
                  : 0;
     if (id == 5)
@@ -68,8 +68,9 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
     state.profile = {b[0], b[1], b[2], b[3]};
   } else if (id == 3) {
     const bool canPlay = state.connected && !(state.data.flags & 4);
-    if (b[0] > 4 || b[2] > 100 ||
-        ((b[0] == 1 || b[0] == 2) && (b[1] < 1 || b[1] > 11 || !canPlay)))
+    if (b[0] > 5 || b[2] > 100 ||
+        ((b[0] == 1 || b[0] == 2) && (b[1] < 1 || b[1] > 11 || !canPlay)) ||
+        (b[0] == 5 && !canPlay))
       return BLE_ATT_ERR_UNLIKELY;
     Sound s{b[0], b[1], b[2]};
     if (!xQueueSend(sounds, &s, 0))

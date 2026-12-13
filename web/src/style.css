@@ -363,6 +363,13 @@ a {
   border-radius: 10px;
   margin-bottom: 16px;
 }
+.alert-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;

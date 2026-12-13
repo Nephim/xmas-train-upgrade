@@ -362,6 +362,10 @@ void audioTask(void *) {
           sfxVoices[0].close();
           sfxVoices[1].close();
           jukeNextUs = 0;
+        } else if (s.command == 5) {
+          if (openNextJukebox(lastSongId))
+            lastSongId = music.currentId;
+          jukeNextUs = 0;
         }
       } while (xQueueReceive(sounds, &s, 0));
     }
@@ -388,6 +392,7 @@ void audioTask(void *) {
     }
     wasMusicOpen = music.isOpen();
     musicPlaying = wasMusicOpen;
+    currentSong = wasMusicOpen ? uint8_t(music.currentId) : 0;
 
     while (active() && head - tail < (volume ? 1024u : 64u)) {
       int mix = chugVoice.next(50 + pace) + music.next() +

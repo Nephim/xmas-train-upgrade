@@ -37,6 +37,9 @@
         ? "mid"
         : "ok";
   $: battFill = online ? Math.max(0, Math.min(100, $telemetry.battery)) : 0;
+  $: activeSongId = online ? ($telemetry.song || $musicLoop) : 0;
+  $: activeSongName =
+    songs.find((s) => s.id === activeSongId)?.name ?? "";
 
   const read = (e: Event) =>
     Number((e.currentTarget as HTMLInputElement).value);
@@ -156,11 +159,18 @@
   </div>
 </header>
 
-{#if $notice || (online && $telemetry.fault)}<p role="alert">
-    {online && $telemetry.fault
-      ? "Drive locked. Battery low or D0 wiring fault."
-      : $notice}
-  </p>{/if}
+{#if $notice || (online && $telemetry.fault)}
+  <div role="alert" class="alert-row">
+    <span
+      >{online && $telemetry.fault
+        ? "Drive locked. Battery low or D0 wiring fault."
+        : $notice}</span
+    >
+    {#if !online && $connectionState !== "Connecting"}
+      <button class="btn mini primary" onclick={connect}>Reconnect</button>
+    {/if}
+  </div>
+{/if}
 
 {#if settingsOpen}
   <section class="settings-panel" aria-label="Settings">
@@ -215,6 +225,15 @@
           />
           <span>Keep screen awake (Wake Lock)</span>
         </label>
+        <label
+          >Autopilot cruise<input
+            type="range"
+            min="25"
+            max="70"
+            value={$settings.autopilotSpeed}
+            oninput={(e) => updateSettings({ autopilotSpeed: read(e) })}
+          /><span>{$settings.autopilotSpeed}%</span></label
+        >
         <button class="btn" aria-pressed={$lamp} {disabled} onclick={toggleLamp}
           >☼ Virtual 3D lamp</button
         >
@@ -315,7 +334,13 @@
   <section class="sounds">
     <div class="row">
       <h2>Soundboard</h2>
-      <small>{$telemetry.audio ? "● PLAYING" : "QUIET"}</small>
+      <small
+        >{activeSongName
+          ? "♫ " + activeSongName
+          : $telemetry.audio
+            ? "● PLAYING"
+            : "QUIET"}</small
+      >
     </div>
     <fieldset disabled={audioDisabled}>
       <div class="sound-group">
@@ -351,6 +376,11 @@
               >♫ Jukebox</button
             >
             <button
+              class="btn mini"
+              disabled={audioDisabled}
+              onclick={() => sound(5)}>⏭ Next</button
+            >
+            <button
               class="btn mini stop-audio"
               disabled={audioDisabled}
               onclick={() => sound(4)}>■ Stop</button
@@ -361,7 +391,7 @@
           {#each songs as song}
             <button
               class="btn"
-              aria-pressed={$musicLoop === song.id}
+              aria-pressed={activeSongId === song.id}
               onclick={() => triggerSong(song.id)}
               ><b>{song.icon}</b>{song.name}</button
             >

@@ -69,7 +69,7 @@ export function decodeSettings(d: DataView): TrainSettings {
   };
 }
 export function decode(d: DataView) {
-  if (d.byteLength !== 6) throw Error("Unexpected telemetry length");
+  if (d.byteLength < 6) throw Error("Unexpected telemetry length");
   const flags = d.getUint8(5);
   return {
     speed: d.getInt8(0),
@@ -83,5 +83,6 @@ export function decode(d: DataView) {
     autopilot: !!(flags & 16),
     jukebox: !!(flags & 32),
     keepRunning: !!(flags & 64),
+    song: d.byteLength >= 7 ? d.getUint8(6) : 0,
   };
 }

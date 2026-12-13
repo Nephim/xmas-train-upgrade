@@ -56,15 +56,17 @@ function renderSong(name, bpm, melody, bass = []) {
     if (!ev.note) continue;
     const f = hz(ev.note);
     const i0 = Math.floor(ev.start * 16000);
-    const i1 = Math.min(n, Math.floor((ev.start + ev.dur + 0.12) * 16000));
+    const i1 = Math.min(n, Math.floor((ev.start + ev.dur + 0.14) * 16000));
     for (let i = i0; i < i1; i++) {
       const u = i / 16000 - ev.start;
       const env =
-        Math.min(1, u * 180) *
-        Math.exp(-3.2 * u) *
-        (u > ev.dur ? Math.max(0, 1 - (u - ev.dur) / 0.12) : 1);
+        Math.min(1, u * 160) *
+        Math.exp(-1.5 * u) *
+        (u > ev.dur ? Math.max(0, 1 - (u - ev.dur) / 0.14) : 1);
       buf[i] +=
-        0.58 * env * (sin(f, u) + 0.35 * sin(2 * f, u) + 0.12 * sin(3 * f, u));
+        0.65 *
+        env *
+        (sin(f, u) + 0.45 * sin(2 * f, u) + 0.2 * sin(3 * f, u));
     }
   }
   for (const ev of bEv) {
@@ -74,17 +76,20 @@ function renderSong(name, bpm, melody, bass = []) {
     const i1 = Math.min(n, Math.floor((ev.start + ev.dur) * 16000));
     for (let i = i0; i < i1; i++) {
       const u = i / 16000 - ev.start;
-      const env = Math.min(1, u * 80) * Math.exp(-1.8 * u);
-      buf[i] += 0.28 * env * (sin(f, u) + 0.2 * sin(2 * f, u));
+      const env = Math.min(1, u * 80) * Math.exp(-1.1 * u);
+      buf[i] += 0.35 * env * (sin(f, u) + 0.3 * sin(2 * f, u));
     }
   }
 
   let peak = 0.001;
   for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(buf[i]));
-  const scale = 0.92 / peak;
+  // Gentle soft-clip compression boosts average loudness above the fixed
+  // DRV8833 analog floor (higher SNR like compressed pop MP3s).
+  const drive = 1.9 / peak;
+  const norm = 0.96 / Math.tanh(1.9);
   clip(name, total, (t) => {
     const idx = Math.min(n - 1, Math.floor(t * 16000));
-    return buf[idx] * scale;
+    return Math.tanh(buf[idx] * drive) * norm;
   });
 }
 

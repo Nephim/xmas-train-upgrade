@@ -15,7 +15,7 @@ test("reverse, limits and stop priority", () => {
 });
 test("little endian mV and all flags", () => {
   assert.deepEqual(
-    decode(new DataView(Uint8Array.of(240, 75, 160, 15, 255, 127).buffer)),
+    decode(new DataView(Uint8Array.of(240, 75, 160, 15, 255, 127, 8).buffer)),
     {
       speed: -16,
       battery: 75,
@@ -28,6 +28,7 @@ test("little endian mV and all flags", () => {
       autopilot: true,
       jukebox: true,
       keepRunning: true,
+      song: 8,
     },
   );
   assert.throws(() => decode(new DataView(new ArrayBuffer(5))));

@@ -199,10 +199,14 @@ void controlTask(void *) {
     {
       std::lock_guard guard(state.lock);
       state.data = {
-          int8_t(std::lround(speed)), uint8_t(percentage(mv)), uint16_t(mv),
+          int8_t(std::lround(speed)),
+          uint8_t(percentage(mv)),
+          uint16_t(mv),
           uint8_t(lamp ? 255 : 0),
           uint8_t(playing | (awake << 1) | (fault << 2) | (!armedNow << 3) |
-                  (autoOn << 4) | (juke << 5) | (keepRun << 6))};
+                  (autoOn << 4) | (juke << 5) | (keepRun << 6)),
+          currentSong.load(),
+          0};
     }
     // Orange XIAO user LED (active-low):
     //   fault       -> fast blink (100 ms on / 100 ms off)
