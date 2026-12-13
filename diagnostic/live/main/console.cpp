@@ -1,6 +1,7 @@
 #include "pinout.h"
 #include "session.h"
 #include "pwm.h"
+#include "hal/gpio_ll.h"
 #include "hal/usb_serial_jtag_ll.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -101,7 +102,9 @@ void setupOutputs() {
     c.timer_sel = ledc_timer_t(i / 2);
     c.gpio_num = pins[i];
     ESP_ERROR_CHECK(ledc_channel_config(&c));
-    ESP_ERROR_CHECK(gpio_set_direction(pins[i], GPIO_MODE_INPUT_OUTPUT));
+    // IDF 5.2 gpio_set_direction reconnects the output to plain GPIO,
+    // overriding LEDC. Enable only the input buffer for pad monitoring.
+    gpio_ll_input_enable(&GPIO, pins[i]);
   }
   // Exercise the same cleanup path before accepting any commands, STBY low.
   clearPwm();
@@ -148,9 +151,10 @@ void apply() {
   ESP_ERROR_CHECK(esp_timer_start_once(cutoff, check::duration(running) * 1000ULL));
   ESP_ERROR_CHECK(gpio_set_level(pin::wake, 1));
   vTaskDelay(pdMS_TO_TICKS(3));
-  if (running == Test::Forward || running == Test::Reverse || running == Test::Kick) {
+  const bool stronger = running == Test::Kick || running == Test::Run;
+  if (running == Test::Forward || running == Test::Reverse || stronger) {
     const auto channel = running == Test::Reverse ? LEDC_CHANNEL_1 : LEDC_CHANNEL_0;
-    writePwm(channel, running == Test::Kick ? 460 : 256);
+    writePwm(channel, stronger ? 460 : 256);
   } else if (running == Test::Tone || running == Test::Beep) {
     // Equal, short opposite pulses, half a 1 kHz cycle apart. Both low between.
     const int width = running == Test::Beep ? 192 : 40;

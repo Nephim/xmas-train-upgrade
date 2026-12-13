@@ -29,7 +29,7 @@ class Link:
         return b"TRAIN-USB SAMPLE | " + self.state + b" | D0=1951 VM=3903 lastMin=-1 mV | STBY=0\r\n"
 
 
-keys = iter("status\rarm\rwake\rarm\rtone\rarm\rforward\rarm\rreverse\rarm\rbeep\rarm\rkick\rarm\rback\r!arm\rbad\rquit\r")
+keys = iter("status\rarm\rwake\rarm\rtone\rarm\rforward\rarm\rreverse\rarm\rbeep\rarm\rkick\rarm\rback\rarm\rrun\r!arm\rbad\rquit\r")
 keyboard = types.SimpleNamespace(kbhit=lambda: True, getwch=lambda: next(keys))
 link = Link()
 log = io.StringIO()
@@ -40,7 +40,7 @@ assert b".\nstatus\n" in link.sent
 assert [msg.strip() for msg in link.sent if msg != b".\nstatus\n"] == [
     b"!", b"status", b"arm", b"wake", b"arm", b"tone", b"arm", b"forward",
     b"arm", b"reverse", b"arm", b"beep", b"arm", b"kick", b"arm", b"reverse",
-    b"!", b"arm", b"!", b"!"
+    b"arm", b"run", b"!", b"arm", b"!", b"!"
 ]
 print("USB console transcript passed (mock keyboard and serial link).")
 

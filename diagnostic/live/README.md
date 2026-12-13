@@ -31,6 +31,7 @@ Before the tone, confirm the 25 Ω series resistance on BO1. Before motor pulses
 | arm | forward | One 160 ms pulse, 20 kHz PWM at 25% duty |
 | arm | reverse or back | Same pulse in the other direction, after wheels stop |
 | arm | kick | One 120 ms forward pulse at about 45% duty. Expect `pads=P000`. Only after checking motor isolation and current limits |
+| arm | run | Five seconds forward at about 45% duty. Only after confirming free rotation on a short pulse and checking current. Keep wheels raised and switch OFF immediately if they stall |
 
 Wait for **READY** after every test. Each arm expires after 10 seconds or one action. No test repeats. A brief pulse may produce a twitch instead of rotation. Do not keep pulsing a humming motor. Check isolation, mechanical drag, battery sag and actual current before changing drive levels.
 

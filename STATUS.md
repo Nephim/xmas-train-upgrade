@@ -19,7 +19,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Both channels appeared inactive. Next is one [louder beep](diagnostic/live/README.md#3-test-one-output-at-a-time) with 25 Ω in series and wheels clear. Record the pads field. If silent with 00PP, [check VM and STBY at the module](docs/driver-meter.svg) before trying the stronger motor pulse. Motor current and isolation still need confirmation.
+The first instrumented beep showed 0000. In ESP-IDF 5.2.1, gpio_set_direction after LEDC setup routed all four outputs back to plain GPIO. The flashed diagnostic now enables just the input buffers. The speaker works. Keep the per-channel readback check for future diagnostics. Production uses its own pin setup. Motor current remains unmeasured.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|
@@ -32,6 +32,12 @@ Both channels appeared inactive. Next is one [louder beep](diagnostic/live/READM
 | USB + battery, wake | COOLDOWN → READY | 3933 mV start, 3904 mV sampled minimum | 1966 mV start | 1 → 0 | 3001 ms from START to OUTPUTS OFF. Same boot ID throughout. Physical motion and sound observations pending. |
 | USB + battery, tone ×3 | COOLDOWN → READY | 3914, 3915, 3920 mV sampled minima | 1968, 1957, 1969 mV at start | 1 → 0 each time | Builder heard nothing. All three commands lasted 251 ms with the same boot ID. No speaker voltage measurement yet. |
 | USB + battery, forward | COOLDOWN → READY | 3944 mV start, 3920 mV sampled minimum | 1972 mV start | 1 → 0 | No response reported during the 161 ms test at 25% duty. No reboot. |
+| Corrected beep | READY | 3935 mV minimum | 1967 mV start | 1 → 0 | 00PP, audible beep confirmed |
+| Corrected forward | READY | 3896 mV minimum | 1979 mV start | 1 → 0 | P000 at 25%, no visible movement reported |
+| Corrected kick | READY | 3878 mV minimum | 1978 mV start | 1 → 0 | P000 at 45% for 120 ms, no wheel movement reported |
+| Corrected reverse | READY | 3910 mV minimum | 1971 mV start | 1 → 0 | 0P00 at 25% for 160 ms, physical result pending |
+
+The five-second run command passed offline tests. The installed routing fix predates that command. Check mechanical freedom and motor current before extending a stationary pulse.
 
 | Installation milestone | Evidence still needed |
 |---|---|

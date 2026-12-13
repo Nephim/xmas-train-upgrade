@@ -11,7 +11,7 @@ BUILD = Path(__file__).resolve().parent / "build"
 FILES = ["0x0", "bootloader/bootloader.bin", "0x8000",
          "partition_table/partition-table.bin", "0x10000", "train_usb.bin"]
 TOOL = [sys.executable, "-m", "esptool", "--chip", "esp32s3"]
-TESTS = {"wake", "tone", "forward", "reverse", "beep", "kick"}
+TESTS = {"wake", "tone", "forward", "reverse", "beep", "kick", "run"}
 HELP = """Commands (press Enter):
   status    D0 and estimated switched voltage in mV
   arm       allow ONE test for 10 seconds, only when READY
@@ -19,6 +19,7 @@ HELP = """Commands (press Enter):
   tone      250 ms quiet 1 kHz speaker test
   beep      500 ms louder tone, requires 25 ohms in series
   kick      120 ms forward at 45% duty, only after motor current checks
+  run       5 s forward at 45% duty, wheels raised, stop if stalled
   forward   160 ms motor pulse at 25% duty
   reverse   160 ms motor pulse at 25% duty (alias back)
   Reports show pads in A1 A2 B1 B2 order. P means both levels seen.
