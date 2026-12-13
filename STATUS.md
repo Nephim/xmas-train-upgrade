@@ -6,7 +6,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Completed locally
 
-- The corrected diagnostic clears all four PWM channels at startup with STBY low using the same routine as test cleanup. Flash verification passed. The board reached WAIT_RUN and returned 91 reports over nine seconds with STBY low and one boot ID. Native session and Python console tests passed. Live wake completion still needs verification.
+- The corrected diagnostic clears all four PWM channels at startup with STBY low using the same routine as test cleanup. Flash verification passed. The board reached WAIT_RUN and returned 91 reports over nine seconds with STBY low and one boot ID. Native session and Python console tests passed. The builder then completed a live wake on adbae2b without a restart.
 
 - Built and verified the [interactive USB image](diagnostic/live/README.md) with ESP-IDF 5.2.1. The heartbeat is now the sole link check. OFF is required once per boot. Native recovery and Python console tests passed. A 48-second OFF check on COM3 collected 487 reports with STBY low, one boot ID and successful recovery from a deliberate 0.8 s heartbeat pause. No output commands were sent during verification.
 
@@ -19,7 +19,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Use diagnostic/TrainUSB.cmd option 2 directly with the switch OFF and both battery and USB connected. COM3 was released. Follow the [wired test guide](diagnostic/live/README.md). Wait for WAIT_RUN, switch ON and check status at READY. Verify that wake completes before trying sound or motion. If the boot ID changes, switch OFF and collect the reset reason and log.
+Next is the [wired tone test](diagnostic/live/README.md#3-test-one-output-at-a-time) if wake caused no motion or sound. With wheels raised and 25 Ω in series with the speaker, enter `arm` at READY, wait for ARMED and enter `tone`. Record the audible result and minimum VM. Motor tests remain pending. If reopening the console, start with the switch OFF and both battery and USB connected. Use diagnostic/TrainUSB.cmd option 2.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|
@@ -29,6 +29,7 @@ Use diagnostic/TrainUSB.cmd option 2 directly with the switch OFF and both batte
 | Back to OFF | 1 | — | — | — | Builder counted two groups of 3 before settling. The passive firmware only emits 1, 2 or 4. Transition not identified. |
 | USB + battery, OFF | interactive | 3–8 mV inferred | 1–4 mV | 0 | Three console status responses in WAIT_RUN, with the last query after 5.5 seconds |
 | USB + battery, RUN | READY | 3893–3903 mV inferred | 1946–1951 mV | 0 | Builder console log. No direct driver voltage measurement reported. |
+| USB + battery, wake | COOLDOWN → READY | 3933 mV start, 3904 mV sampled minimum | 1966 mV start | 1 → 0 | 3001 ms from START to OUTPUTS OFF. Same boot ID throughout. Physical motion and sound observations pending. |
 
 | Installation milestone | Evidence still needed |
 |---|---|
