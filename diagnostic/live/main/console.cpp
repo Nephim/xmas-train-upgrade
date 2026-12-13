@@ -1,0 +1,182 @@
+#include "pinout.h"
+#include "session.h"
+#include "driver/ledc.h"
+#include "driver/usb_serial_jtag.h"
+#include "esp_adc/adc_cali_scheme.h"
+#include "esp_adc/adc_oneshot.h"
+#include "esp_timer.h"
+#include <algorithm>
+#include <cstdio>
+
+namespace {
+using check::Test;
+constexpr auto mode = LEDC_LOW_SPEED_MODE;
+constexpr gpio_num_t pins[] = {pin::forward, pin::reverse, pin::audioPlus, pin::audioMinus};
+adc_oneshot_unit_handle_t unit;
+adc_cali_handle_t cal;
+esp_timer_handle_t cutoff;
+check::Session session;
+Test running = Test::None;
+int vm = -1, minimum = -1;
+int64_t nowMs() { return esp_timer_get_time() / 1000; }
+
+void setupAdc() {
+  static_assert(pin::battery == GPIO_NUM_1);
+  adc_oneshot_unit_init_cfg_t config{};
+  config.unit_id = ADC_UNIT_1;
+  ESP_ERROR_CHECK(adc_oneshot_new_unit(&config, &unit));
+  adc_oneshot_chan_cfg_t channel{};
+  channel.atten = ADC_ATTEN_DB_12;
+  channel.bitwidth = ADC_BITWIDTH_DEFAULT;
+  ESP_ERROR_CHECK(adc_oneshot_config_channel(unit, ADC_CHANNEL_0, &channel));
+  adc_cali_curve_fitting_config_t curve{};
+  curve.unit_id = config.unit_id;
+  curve.chan = ADC_CHANNEL_0;
+  curve.atten = channel.atten;
+  curve.bitwidth = channel.bitwidth;
+  ESP_ERROR_CHECK(adc_cali_create_scheme_curve_fitting(&curve, &cal));
+}
+
+int voltage() {
+  int sum = 0;
+  for (int i = 0; i < 4; ++i) {
+    int raw, mv;
+    if (adc_oneshot_read(unit, ADC_CHANNEL_0, &raw) != ESP_OK ||
+        adc_cali_raw_to_voltage(cal, raw, &mv) != ESP_OK) return -1;
+    sum += mv;
+  }
+  return sum * 2 / 4;
+}
+
+void sleepDriver(void *) { gpio_set_level(pin::wake, 0); }
+
+void setupOutputs() {
+  // D9 and all radios are unused. The external STBY pulldown covers reset.
+  ESP_ERROR_CHECK(gpio_set_level(pin::wake, 0));
+  ESP_ERROR_CHECK(gpio_set_direction(pin::wake, GPIO_MODE_INPUT_OUTPUT));
+  esp_timer_create_args_t args{};
+  args.callback = sleepDriver;
+  args.name = "test_cutoff";
+  ESP_ERROR_CHECK(esp_timer_create(&args, &cutoff));
+  for (int i = 0; i < 2; ++i) {
+    ledc_timer_config_t timer{};
+    timer.speed_mode = mode;
+    timer.timer_num = ledc_timer_t(i);
+    timer.duty_resolution = LEDC_TIMER_10_BIT;
+    timer.freq_hz = i ? 1000 : 20000;
+    timer.clk_cfg = LEDC_AUTO_CLK;
+    ESP_ERROR_CHECK(ledc_timer_config(&timer));
+  }
+  for (int i = 0; i < 4; ++i) {
+    ledc_channel_config_t c{};
+    c.speed_mode = mode;
+    c.channel = ledc_channel_t(i);
+    c.timer_sel = ledc_timer_t(i / 2);
+    c.gpio_num = pins[i];
+    ESP_ERROR_CHECK(ledc_channel_config(&c));
+    ESP_ERROR_CHECK(gpio_set_direction(pins[i], GPIO_MODE_INPUT_OUTPUT));
+  }
+}
+
+void transmit(const char *event) {
+  char message[250];
+  const auto now = nowMs();
+  const char *state = session.fault ? "PIN_FAULT" :
+      running != Test::None ? check::name(running) :
+      !session.sawOff ? "NEED_OFF" : now < session.cooldown ? "COOLDOWN" :
+      !session.ready(now) ? "WAIT_RUN" : session.armedUntil > now ? "ARMED" : "READY";
+  snprintf(message, sizeof(message),
+      "TRAIN-USB %s | %s | D0=%d VM=%d lastMin=%d mV | STBY=%d\r\n",
+      event, state, vm < 0 ? -1 : vm / 2, vm, minimum, gpio_get_level(pin::wake));
+  // A blocked PC must never extend an output pulse.
+  usb_serial_jtag_write_bytes(message, strlen(message), 0);
+}
+
+void apply() {
+  if (running == session.active) return;
+  if (running != Test::None) {
+    sleepDriver(nullptr);
+    esp_timer_stop(cutoff); // may already have expired
+    for (int i = 0; i < 4; ++i)
+      ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, ledc_channel_t(i), 0, 0));
+    running = Test::None;
+    transmit("OUTPUTS OFF");
+    return;
+  }
+  running = session.active;
+  minimum = vm;
+  // Independent timer task drops STBY even if the command loop stalls.
+  ESP_ERROR_CHECK(esp_timer_start_once(cutoff, check::duration(running) * 1000ULL));
+  ESP_ERROR_CHECK(gpio_set_level(pin::wake, 1));
+  vTaskDelay(pdMS_TO_TICKS(3));
+  if (running == Test::Forward || running == Test::Reverse) {
+    const auto channel = running == Test::Forward ? LEDC_CHANNEL_0 : LEDC_CHANNEL_1;
+    ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, channel, 256, 0));
+  } else if (running == Test::Tone) {
+    // Equal, short opposite pulses, half a 1 kHz cycle apart. Both low between.
+    ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, LEDC_CHANNEL_2, 40, 0));
+    ESP_ERROR_CHECK(ledc_set_duty_and_update(mode, LEDC_CHANNEL_3, 40, 512));
+  }
+}
+
+void receive(char c) {
+  static char input[16];
+  static size_t length = 0;
+  static bool discard = false;
+  if (c == '!') {
+    session.stop(nowMs());
+    apply();
+    length = 0;
+    discard = false;
+    transmit("STOPPED");
+    return;
+  }
+  if (c == '\r') return;
+  if (c != '\n') {
+    if (discard) return;
+    if (length >= sizeof(input)-1 || c < ' ' || c > '~') {
+      session.stop(nowMs());
+      apply();
+      discard = true;
+    } else input[length++] = c;
+    return;
+  }
+  input[length] = 0;
+  if (!discard && length) {
+    auto event = session.command(input, nowMs());
+    apply();
+    if (event) transmit(event);
+  }
+  length = 0;
+  discard = false;
+}
+} // namespace
+
+extern "C" void app_main() {
+  setupOutputs();
+  setupAdc();
+  usb_serial_jtag_driver_config_t usb = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+  usb.tx_buffer_size = 2048;
+  ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+  int64_t nextReport = 0;
+  for (;;) {
+    vm = voltage();
+    const auto now = nowMs();
+    if (running != Test::None && vm >= 0) minimum = std::min(minimum, vm);
+    bool fault = running == Test::None && gpio_get_level(pin::wake);
+    if (running == Test::None || running == Test::Wake)
+      for (auto pin : pins) fault |= gpio_get_level(pin) != 0;
+    if (running != Test::None && now < session.end && !gpio_get_level(pin::wake))
+      fault = true;
+    session.sample(now, vm, usb_serial_jtag_is_connected(), fault);
+    apply();
+    char buf[32];
+    int count = usb_serial_jtag_read_bytes(buf, sizeof(buf), 0);
+    for (int i = 0; i < count; ++i) receive(buf[i]);
+    if (session.linked(now) && now >= nextReport) {
+      transmit("SAMPLE");
+      nextReport = now + 500;
+    }
+    vTaskDelay(pdMS_TO_TICKS(5));
+  }
+}

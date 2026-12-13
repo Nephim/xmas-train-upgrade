@@ -1,0 +1,59 @@
+#include "../live/main/session.h"
+#include <cassert>
+using namespace check;
+
+static void tick(Session &s, int now, int mv = 3800) {
+  s.command(".", now);
+  s.sample(now, mv, true, false);
+}
+static Session ready() {
+  Session s;
+  for (int i = 0; i <= 500; i += 100) tick(s, i, 0);
+  assert(s.sawOff && !s.ready(500));
+  for (int i = 600; i <= 1200; i += 100) tick(s, i);
+  assert(s.ready(1200));
+  return s;
+}
+int main() {
+  Session boot;
+  for (int i = 0; i < 2000; i += 100) tick(boot, i);
+  assert(!boot.ready(1900));
+  for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse}) {
+    Session s = ready();
+    s.command(name(t), 1200);
+    assert(s.active == Test::None);
+    s.command("arm", 1200);
+    s.command(name(t), 1201);
+    assert(s.active == t && !s.armedUntil);
+    for (int i = 1201; i < 1201 + duration(t); i += 50) {
+      tick(s, i);
+      assert(s.active == t);
+    }
+    tick(s, 1201 + duration(t));
+    assert(s.active == Test::None && !s.ready(1201 + duration(t)));
+  }
+  for (int fail = 0; fail < 8; ++fail) {
+    auto s = ready();
+    s.command("arm", 1200);
+    s.command("wake", 1200);
+    switch (fail) {
+      case 0: tick(s, 1250, 3499); break;
+      case 1: tick(s, 1250, 4251); break;
+      case 2: s.sample(1250, 3800, false, false); break;
+      case 3: s.sample(1250, 3800, true, true); break;
+      case 4: s.sample(1550, 3800, true, false); break;
+      case 5: s.command("stop", 1250); break;
+      case 6: s.command("reverse", 1250); break;
+      case 7: tick(s, 1250, -1); break;
+    }
+    assert(s.active == Test::None && !s.armedUntil);
+  }
+  auto s = ready();
+  s.command("arm", 1200);
+  for (int i = 1300; i <= 11200; i += 100) tick(s, i);
+  s.command("forward", 11200);
+  assert(s.active == Test::None);
+  s.command("arm", 11201);
+  s.command("mistyped", 11202);
+  assert(!s.armedUntil);
+}

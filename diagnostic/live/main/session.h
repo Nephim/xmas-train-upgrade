@@ -1,0 +1,96 @@
+#pragma once
+#include <cstdint>
+#include <cstring>
+#include <initializer_list>
+
+namespace check {
+enum class Test { None, Wake, Tone, Forward, Reverse };
+inline const char *name(Test t) {
+  switch (t) {
+    case Test::Wake: return "wake";
+    case Test::Tone: return "tone";
+    case Test::Forward: return "forward";
+    case Test::Reverse: return "reverse";
+    default: return "idle";
+  }
+}
+inline int duration(Test t) {
+  switch (t) {
+    case Test::Wake: return 3000;
+    case Test::Tone: return 250;
+    case Test::Forward:
+    case Test::Reverse: return 160;
+    default: return 0;
+  }
+}
+
+// All timestamps are monotonic milliseconds. No commands are queued.
+struct Session {
+  Test active = Test::None;
+  int64_t heartbeat = -10000, offSince = -1, runSince = -1;
+  int64_t armedUntil = 0, end = 0, cooldown = 0;
+  bool sawOff = false, fault = false;
+
+  bool linked(int64_t now) const { return now - heartbeat < 350; }
+  bool ready(int64_t now) const {
+    return linked(now) && sawOff && !fault && runSince >= 0 &&
+           now - runSince >= 600 && now >= cooldown && active == Test::None;
+  }
+  void stop(int64_t now) {
+    if (active != Test::None) cooldown = now + 2500;
+    active = Test::None;
+    armedUntil = 0;
+  }
+  void sample(int64_t now, int mv, bool usb, bool pinFault) {
+    fault = pinFault;
+    if (!usb || !linked(now)) {
+      sawOff = false;
+      offSince = runSince = -1;
+      stop(now);
+      return;
+    }
+    if (mv >= 0 && mv <= 200 && !fault) {
+      if (offSince < 0) offSince = now;
+      if (now - offSince >= 500) sawOff = true;
+    } else offSince = -1;
+    if (mv < 3500 || mv > 4250 || fault) {
+      runSince = -1;
+      stop(now);
+      return;
+    }
+    if (runSince < 0) runSince = now;
+    if (active != Test::None && now >= end) stop(now);
+    if (now >= armedUntil) armedUntil = 0;
+  }
+  const char *command(const char *line, int64_t now) {
+    if (!strcmp(line, ".")) {
+      heartbeat = now;
+      return nullptr;
+    }
+    if (!strcmp(line, "status")) return "READ";
+    if (!strcmp(line, "stop")) {
+      stop(now);
+      return "STOPPED";
+    }
+    if (!ready(now)) {
+      stop(now);
+      return "BLOCKED - check OFF first, stable RUN voltage, pins and cooldown";
+    }
+    if (!strcmp(line, "arm")) {
+      armedUntil = now + 10000;
+      return "ARMED for one test within 10 seconds";
+    }
+    Test request = Test::None;
+    for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse})
+      if (!strcmp(line, name(t))) request = t;
+    if (request == Test::None || armedUntil <= now) {
+      stop(now);
+      return "REJECTED - enter arm then one valid test";
+    }
+    armedUntil = 0;
+    active = request;
+    end = now + duration(active);
+    return "START";
+  }
+};
+} // namespace check
