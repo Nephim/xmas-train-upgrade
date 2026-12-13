@@ -11,7 +11,8 @@ void controlTask(void *) {
   timer.speed_mode = mode;
   timer.timer_num = LEDC_TIMER_0;
   timer.duty_resolution = LEDC_TIMER_10_BIT;
-  timer.freq_hz = 20000;
+  // Only 1 kHz started the assembled wheels in the matched bench tests.
+  timer.freq_hz = 1000;
   timer.clk_cfg = LEDC_AUTO_CLK;
   ESP_ERROR_CHECK(ledc_timer_config(&timer));
   int pins[] = {pin::forward, pin::reverse, pin::lamp};

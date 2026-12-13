@@ -18,8 +18,19 @@ int main() {
   Session boot;
   for (int i = 0; i < 2000; i += 100) tick(boot, i);
   assert(!boot.ready(1900));
-  assert(duration(Test::Kick) == 120 && duration(Test::Beep) == 500);
+  assert(duration(Test::Kick) == 300 && duration(Test::Beep) == 500);
   assert(duration(Test::Run) == 5000);
+  for (auto t : {Test::Kick, Test::Hz2, Test::Hz4, Test::Hz8, Test::Hz20}) {
+    auto test = ready();
+    test.command("arm", 1200);
+    test.command(name(t), 1200);
+    assert(test.active == t && test.end == 1500);
+    tick(test, 1500);
+    assert(test.active == Test::None);
+  }
+  assert(motorHz(Test::Run) == 1000 && motorHz(Test::Kick) == 1000);
+  assert(motorHz(Test::Hz2) == 2000 && motorHz(Test::Hz4) == 4000);
+  assert(motorHz(Test::Hz8) == 8000 && motorHz(Test::Hz20) == 20000);
   for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse, Test::Kick, Test::Beep, Test::Run}) {
     Session s = ready();
     s.command(name(t), 1200);

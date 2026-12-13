@@ -4,7 +4,16 @@
 #include <initializer_list>
 
 namespace check {
-enum class Test { None, Wake, Tone, Forward, Reverse, Beep, Kick, Run };
+enum class Test { None, Wake, Tone, Forward, Reverse, Beep, Kick, Run, Hz2, Hz4, Hz8, Hz20 };
+inline unsigned motorHz(Test t) {
+  switch (t) {
+    case Test::Hz2: return 2000;
+    case Test::Hz4: return 4000;
+    case Test::Hz8: return 8000;
+    case Test::Hz20: return 20000;
+    default: return 1000;
+  }
+}
 inline const char *name(Test t) {
   switch (t) {
     case Test::Wake: return "wake";
@@ -14,6 +23,10 @@ inline const char *name(Test t) {
     case Test::Beep: return "beep";
     case Test::Kick: return "kick";
     case Test::Run: return "run";
+    case Test::Hz2: return "kick2";
+    case Test::Hz4: return "kick4";
+    case Test::Hz8: return "kick8";
+    case Test::Hz20: return "kick20";
     default: return "idle";
   }
 }
@@ -22,7 +35,11 @@ inline int duration(Test t) {
     case Test::Wake: return 3000;
     case Test::Tone: return 250;
     case Test::Beep: return 500;
-    case Test::Kick: return 120;
+    case Test::Hz2:
+    case Test::Hz4:
+    case Test::Hz8:
+    case Test::Hz20:
+    case Test::Kick: return 300;
     case Test::Run: return 5000;
     case Test::Forward:
     case Test::Reverse: return 160;
@@ -92,7 +109,8 @@ struct Session {
       return "ARMED for one test within 10 seconds";
     }
     Test request = Test::None;
-    for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse, Test::Beep, Test::Kick, Test::Run})
+    for (Test t : {Test::Wake, Test::Tone, Test::Forward, Test::Reverse, Test::Beep,
+                   Test::Kick, Test::Run, Test::Hz2, Test::Hz4, Test::Hz8, Test::Hz20})
       if (!strcmp(line, name(t))) request = t;
     if (request == Test::None || armedUntil <= now) {
       stop(now);

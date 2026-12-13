@@ -91,7 +91,8 @@ void setupOutputs() {
     timer.speed_mode = mode;
     timer.timer_num = ledc_timer_t(i);
     timer.duty_resolution = LEDC_TIMER_10_BIT;
-    timer.freq_hz = i ? 1000 : 20000;
+    // Longer individual drive pulses for the geared motor startup test.
+    timer.freq_hz = 1000;
     timer.clk_cfg = LEDC_AUTO_CLK;
     ESP_ERROR_CHECK(ledc_timer_config(&timer));
   }
@@ -147,11 +148,15 @@ void apply() {
   }
   running = session.active;
   minimum = vm;
+  // Change only the motor timer while STBY is low. Every ordinary test
+  // restores 1 kHz, even after a comparison at another frequency.
+  ESP_ERROR_CHECK(ledc_set_freq(mode, LEDC_TIMER_0, check::motorHz(running)));
   // Independent timer task drops STBY even if the command loop stalls.
   ESP_ERROR_CHECK(esp_timer_start_once(cutoff, check::duration(running) * 1000ULL));
   ESP_ERROR_CHECK(gpio_set_level(pin::wake, 1));
   vTaskDelay(pdMS_TO_TICKS(3));
-  const bool stronger = running == Test::Kick || running == Test::Run;
+  const bool stronger = running == Test::Kick || running == Test::Run ||
+                        check::motorHz(running) != 1000;
   if (running == Test::Forward || running == Test::Reverse || stronger) {
     const auto channel = running == Test::Reverse ? LEDC_CHANNEL_1 : LEDC_CHANNEL_0;
     writePwm(channel, stronger ? 460 : 256);

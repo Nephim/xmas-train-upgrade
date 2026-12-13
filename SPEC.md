@@ -57,7 +57,7 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
   * When all audio channels are silent, sets `BIN1` & `BIN2` LOW to prevent idle hiss.
 * **Core 1 — Control, Physics & BLE (`control_task` at 50Hz + NimBLE host):**
   * **Physics Loop (20ms tick):** Smoothly interpolates `currentSpeed` (`-100.0` to `+100.0`) toward `targetSpeed` using the active acceleration profile (`accelRate`, `decelRate`, `curveType`).
-  * **3V motor limit:** Read GPIO1 with an eight-sample moving average. Use 20 kHz LEDC on AIN1/AIN2 with a fixed maximum duty of 500/1024. Verify current and temperature with the shell open.
+  * **3 V motor limit.** Read GPIO1 with an eight-sample moving average. Use 1 kHz LEDC on AIN1/AIN2 with a fixed maximum duty of 500/1024. The assembled train started at 1 kHz in the [bench comparison](STATUS.md#motor-frequency). Verify current and temperature with the shell open.
   * **Driver Sleep (`STBY`):** Drives `GPIO4` HIGH whenever `|currentSpeed| > 0` OR any audio channel is active. Pulls `GPIO4` LOW after 500ms of full idle.
   * **Dead-Man Switch:** On BLE disconnect, sets `targetSpeed = 0` so the train smoothly brakes to a stop.
   * **Telemetry:** Broadcasts BLE Notifications at `5Hz` while moving (or `1Hz` when idle).

@@ -35,9 +35,21 @@ The first instrumented beep showed 0000. In ESP-IDF 5.2.1, gpio_set_direction af
 | Corrected beep | READY | 3935 mV minimum | 1967 mV start | 1 → 0 | 00PP, audible beep confirmed |
 | Corrected forward | READY | 3896 mV minimum | 1979 mV start | 1 → 0 | P000 at 25%, no visible movement reported |
 | Corrected kick | READY | 3878 mV minimum | 1978 mV start | 1 → 0 | P000 at 45% for 120 ms, no wheel movement reported |
-| Corrected reverse | READY | 3910 mV minimum | 1971 mV start | 1 → 0 | 0P00 at 25% for 160 ms, physical result pending |
+| Corrected reverse | READY | 3910 mV minimum | 1971 mV start | 1 → 0 | 0P00 at 25% for 160 ms at 20 kHz, no movement |
 
-The five-second run command passed offline tests. The installed routing fix predates that command. Check mechanical freedom and motor current before extending a stationary pulse.
+## Motor frequency
+
+The installed USB comparison diagnostic defaults to 1 kHz. At 460/1024 duty with wheels raised, the 1 kHz test started the wheels for 300 ms and a separate five-second run completed smoothly (minimum estimated VM 3926 mV). A comparison followed with the same duty and 300 ms requested per start. All five XIAO readings showed P000.
+
+| Frequency | Minimum estimated VM | Builder observation |
+|---|---|---|
+| 1 kHz | 3942 mV | Wheels turned again |
+| 2 kHz | 3957 mV | Sound only |
+| 4 kHz | 3875 mV | Sound only |
+| 8 kHz | 3923 mV | Sound only |
+| 20 kHz | 2181 mV | Inconclusive. Voltage cutoff about 5 ms after START. Switch timing unknown |
+
+Production now uses 1 kHz with the existing duty limit. Leave the USB diagnostic installed until ready to test the driving app. Next verify reverse at 1 kHz, startup under the production ramp, current and temperature before loaded trials. These results establish unloaded starting behavior only. USB was connected and voltage readings cannot establish efficiency.
 
 | Installation milestone | Evidence still needed |
 |---|---|

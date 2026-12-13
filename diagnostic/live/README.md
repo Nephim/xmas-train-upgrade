@@ -28,9 +28,10 @@ Before the tone, confirm the 25 Ω series resistance on BO1. Before motor pulses
 | arm | wake | Enable only for 3 seconds, then sleep |
 | arm | tone | One 250 ms, 1 kHz tone using short opposite pulses |
 | arm | beep | Louder 500 ms tone with 25 Ω in series. Expect `pads=00PP` |
-| arm | forward | One 160 ms pulse, 20 kHz PWM at 25% duty |
+| arm | forward | One 160 ms pulse, 1 kHz PWM at 25% duty |
 | arm | reverse or back | Same pulse in the other direction, after wheels stop |
-| arm | kick | One 120 ms forward pulse at about 45% duty. Expect `pads=P000`. Only after checking motor isolation and current limits |
+| arm | kick | One 300 ms forward pulse at about 45% duty. Expect `pads=P000`. Only after checking motor isolation and current limits |
+| arm | kick2, kick4, kick8 or kick20 | Same pulse at 2, 4, 8 or 20 kHz. Each command selects one frequency. Ordinary commands restore 1 kHz. See [bench results](../../STATUS.md#motor-frequency) before using |
 | arm | run | Five seconds forward at about 45% duty. Only after confirming free rotation on a short pulse and checking current. Keep wheels raised and switch OFF immediately if they stall |
 
 Wait for **READY** after every test. Each arm expires after 10 seconds or one action. No test repeats. A brief pulse may produce a twitch instead of rotation. Do not keep pulsing a humming motor. Check isolation, mechanical drag, battery sag and actual current before changing drive levels.
