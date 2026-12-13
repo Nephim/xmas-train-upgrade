@@ -2,9 +2,11 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-13 · Battery diagnostic reached RUN.** The builder reports that the unpowered multimeter checks passed, followed by one flash in OFF and two in RUN. The fit is very tight. Leave the lamp disconnected. Motor and audio are still untested. Cloudflare deployment remains deferred. The original brief is preserved in d4ca6e3.
+**2026-12-13 · Passive diagnostic returned to OFF.** The builder reports that the unpowered multimeter checks passed, followed by one flash in OFF, two in RUN and one again after a transition. The fit is very tight. Leave the lamp disconnected. Motor and audio are still untested. Cloudflare deployment remains deferred. The original brief is preserved in d4ca6e3.
 
 ## Completed locally
+
+- Built the separate [interactive USB image](diagnostic/live/README.md) with ESP-IDF 5.2.1. Image validation, partition comparison, native timing and interlock tests, launcher cancel and mock USB console tests passed. No live hardware test by the agent.
 
 - Built the separate [no-motion diagnostic](diagnostic/README.md) with ESP-IDF 5.2.1. Native reading tests and image integrity checks passed. The partition table matches the normal app. No device was flashed by the agent.
 
@@ -15,14 +17,14 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Confirm the return to one flash after switching OFF. Record direct meter readings per the [diagnostic guide](diagnostic/README.md) before testing loads. The diagnostic has no BLE, drive, sound or automatic sleep. Disconnect the pack after testing.
+Use diagnostic/TrainUSB.cmd, option 1 with USB alone and switch OFF, then option 2 with battery and USB following the [wired test guide](diagnostic/live/README.md). Record status in OFF and RUN, compare with the meter and test wake first. Record lastMin and physical observations for tone and each motor direction. Disconnect power after testing. No Bluetooth required.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|
 | USB only, OFF | 1 reported by program | 1 mV inferred | 0 mV (0–9 mV) | digital low | All five control inputs low. Driver meter readings pending. |
 | Battery only, OFF | 1 | — | — | — | Expected low D0 pattern |
 | Battery only, RUN | 2 | — | — | — | Plausible D0 and low control inputs. No direct voltage measurements reported. |
-| Back to OFF | pending | — | — | — | Wait for VM to decay |
+| Back to OFF | 1 | — | — | — | Builder counted two groups of 3 before settling. The passive firmware only emits 1, 2 or 4. Transition not identified. |
 
 | Installation milestone | Evidence still needed |
 |---|---|

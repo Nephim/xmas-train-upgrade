@@ -45,7 +45,7 @@ Both boards are shown component-side up. On the red driver the yellow component 
 
 [Seeed's battery diagram](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#battery-usage) shows the underside. BAT− is nearer USB and BAT+ farther away on the specified XIAO. Confirm against your board. Measure polarity at the JST breakout before connecting it to the XIAO. A positive meter reading with red probe on the planned + terminal confirms orientation. Never use resistance or continuity mode on a connected battery. Keep the XIAO 5V pin empty.
 
-**Charge indication.** Keep the onboard red LED visible if the shell allows. Seeed describes red during charging and off at completion. Leave the original bulb separate. Remove USB before RUN. Charge under supervision on a nonflammable surface within the pack's 0–45 °C charging range. Stop using a hot, swollen or damaged pack.
+**Charge indication.** Keep the onboard red LED visible if the shell allows. Seeed describes red during charging and off at completion. Leave the original bulb separate. Remove USB before normal driving. The [interactive USB test](../diagnostic/live/README.md) uses USB and the connected battery together for short, stationary checks with wheels raised. Charge under supervision on a nonflammable surface within the pack's 0–45 °C charging range. Stop using a hot, swollen or damaged pack.
 
 ## Original lamp and speaker
 

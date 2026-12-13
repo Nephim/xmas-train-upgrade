@@ -50,7 +50,11 @@ First expect **one** with the switch OFF. Briefly switch ON and expect **two**, 
 
 Record the readings in [STATUS.md](../STATUS.md). This checks for plausible voltages only. It cannot detect every short, open connection, swapped pin, incorrect speaker resistance, mechanical jam, or unsafe motor current. It does not test the charger or command any load. Do not treat two flashes as clearance for full throttle.
 
-## 4. Returning to the normal controller
+## 4. Interactive USB tests
+
+After confirming the switch returns to one flash, use [TrainUSB.cmd and the wired test guide](live/README.md) for the next stage. This is separate firmware. Flash with the battery unplugged and the switch OFF. The wired interactive session uses both the battery and USB. Keep TrainCheck.cmd for returning to this passive test.
+
+## 5. Returning to the normal controller
 
 Only after investigating discrepancies, checking [motor isolation and current limits](../docs/WIRING.md#electrical-limits-and-evidence) and verifying the fit, unplug JST, set OFF and use the [normal firmware flash procedure](../README.md#firmware) from the repository root. Keep wheels raised for the first drive test. The diagnostic is replaced by this flash.
 
