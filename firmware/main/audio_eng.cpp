@@ -283,10 +283,10 @@ void audioTask(void *) {
   ledc_timer_config_t t{};
   t.speed_mode = mode;
   t.timer_num = LEDC_TIMER_1;
-  // 80 MHz / 1024 = 78,125 Hz exact: 4x higher resolution (-12 dB noise floor)
-  // than 8-bit 62.5 kHz PWM.
+  // 48,000 Hz (exact 3x multiple of 16 kHz sample rate): avoids audible
+  // carrier/sample beat tones while staying inside TI DRV8833's 50 kHz spec.
   t.duty_resolution = LEDC_TIMER_10_BIT;
-  t.freq_hz = 78125;
+  t.freq_hz = 48000;
   t.clk_cfg = LEDC_AUTO_CLK;
   ESP_ERROR_CHECK(ledc_timer_config(&t));
   ledc_channel_config_t out{};
