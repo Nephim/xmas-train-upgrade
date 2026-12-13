@@ -2,7 +2,7 @@
 
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified.
 
-**2026-12-13 · Assembled, first power pending.** The builder reports a very tight fit, accessible JST and USB, a multimeter and no lamp connection. Leave the lamp out of scope. Physical readings and flash status are unconfirmed. Cloudflare deployment remains deferred. The original brief is preserved in d4ca6e3.
+**2026-12-13 · USB diagnostic running.** The builder reports that the unpowered multimeter checks passed. The fit is very tight. Leave the lamp disconnected. Battery-only testing is pending. Cloudflare deployment remains deferred. The original brief is preserved in d4ca6e3.
 
 ## Completed locally
 
@@ -15,11 +15,11 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 
 ## Next session
 
-Follow the [assembled-train checks](diagnostic/README.md) before the normal controller. Record pack polarity, clearance and unpowered checks first. Then log USB-only readings with the switch OFF and battery-only LED counts and meter readings in both positions. The diagnostic has no BLE, drive, sound or automatic sleep. Disconnect the pack after testing.
+Finish [step 2](diagnostic/README.md#2-usb-only-switch-off) by measuring VM and STBY at the driver against GND. Both should be near zero. Disconnect USB before battery-only testing. Record LED groups and meter readings in both switch positions. The diagnostic has no BLE, drive, sound or automatic sleep. Disconnect the pack after testing.
 
 | Test | LED group | VM | D0 | STBY | Notes |
 |---|---|---|---|---|---|
-| USB only, OFF | pending | — | — | — | Record TRAIN CHECK output |
+| USB only, OFF | 1 reported by program | 1 mV inferred | 0 mV (0–9 mV) | digital low | All five control inputs low. Driver meter readings pending. |
 | Battery only, OFF | pending | — | — | — | Record pack voltage |
 | Battery only, RUN | pending | — | — | — | Wheels raised |
 | Back to OFF | pending | — | — | — | Wait for VM to decay |
