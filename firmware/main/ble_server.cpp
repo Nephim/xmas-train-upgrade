@@ -1,3 +1,4 @@
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "host/ble_hs.h"
 #include "nimble/nimble_port.h"
@@ -5,6 +6,7 @@
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
 #include "train.h"
+#include <algorithm>
 #include <cstring>
 
 static const ble_uuid128_t ids[] = {
@@ -21,6 +23,16 @@ static const ble_uuid128_t ids[] = {
     // Settings characteristic: e9b2a104-6c3f-4d8a-9b12-3f7e5c8a1d40
     BLE_UUID128_INIT(0x40, 0x1d, 0x8a, 0x5c, 0x7e, 0x3f, 0x12, 0x9b, 0x8a, 0x4d,
                      0x3f, 0x6c, 0x04, 0xa1, 0xb2, 0xe9),
+    BLE_UUID128_INIT(0x40, 0x1d, 0x8a, 0x5c, 0x7e, 0x3f, 0x12, 0x9b, 0x8a, 0x4d,
+                     0x3f, 0x6c, 0x06, 0xa1, 0xb2, 0xe9),
+    BLE_UUID128_INIT(0x40, 0x1d, 0x8a, 0x5c, 0x7e, 0x3f, 0x12, 0x9b, 0x8a, 0x4d,
+                     0x3f, 0x6c, 0x07, 0xa1, 0xb2, 0xe9),
+    BLE_UUID128_INIT(0x40, 0x1d, 0x8a, 0x5c, 0x7e, 0x3f, 0x12, 0x9b, 0x8a, 0x4d,
+                     0x3f, 0x6c, 0x08, 0xa1, 0xb2, 0xe9),
+    BLE_UUID128_INIT(0x40, 0x1d, 0x8a, 0x5c, 0x7e, 0x3f, 0x12, 0x9b, 0x8a, 0x4d,
+                     0x3f, 0x6c, 0x09, 0xa1, 0xb2, 0xe9),
+    BLE_UUID128_INIT(0x40, 0x1d, 0x8a, 0x5c, 0x7e, 0x3f, 0x12, 0x9b, 0x8a, 0x4d,
+                     0x3f, 0x6c, 0x0a, 0xa1, 0xb2, 0xe9),
 };
 static uint16_t handle;
 static std::atomic<int> subscriber{-1};
@@ -31,6 +43,33 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
   auto id = intptr_t(arg);
   std::lock_guard guard(state.lock);
   if (ctx->op == BLE_GATT_ACCESS_OP_READ_CHR) {
+    auto send = [&](const void *p, int size) {
+      return os_mbuf_append(ctx->om, p, size) ? BLE_ATT_ERR_INSUFFICIENT_RES
+                                              : 0;
+    };
+    if (id == 6) {
+      uint16_t info[10] = {uint16_t(1 | (phase << 8)),
+                           phaseSeconds,
+                           tripSeconds,
+                           uint16_t(elapsedSamples.load() / 16000),
+                           uint16_t(esp_get_free_heap_size() / 1024),
+                           uint16_t(esp_reset_reason()),
+                           uint16_t(std::min(65535u, underruns.load())),
+                           uint16_t(std::min(65535u, clipped.load()))};
+      uint32_t uptime = esp_timer_get_time() / 1000000;
+      memcpy(info + 8, &uptime, 4);
+      return send(info, sizeof(info));
+    }
+    if (id == 7)
+      return send(&playlist, sizeof(playlist));
+    if (id == 8)
+      return send(durations, sizeof(durations));
+    if (id == 9)
+      return send(&journey, sizeof(journey));
+    if (id == 10) {
+      constexpr char version[] = "Railway 2.0";
+      return send(version, sizeof(version) - 1);
+    }
     if (id == 2)
       return os_mbuf_append(ctx->om, &state.profile, 4)
                  ? BLE_ATT_ERR_INSUFFICIENT_RES
@@ -45,17 +84,22 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
                  : 0;
     return BLE_ATT_ERR_READ_NOT_PERMITTED;
   }
-  const int lengths[] = {0, 2, 4, 3, 0, 4};
-  uint8_t b[4]{};
-  if (id > 5 || !lengths[id] || OS_MBUF_PKTLEN(ctx->om) != lengths[id] ||
+  const int lengths[] = {0, 2, 4, 3, 0, 4, 0, 10, 0, 4};
+  uint8_t b[10]{};
+  if (id > 9 || !lengths[id] || OS_MBUF_PKTLEN(ctx->om) != lengths[id] ||
       os_mbuf_copydata(ctx->om, 0, lengths[id], b))
     return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
   if (id == 1) {
     const int spd = int8_t(b[0]);
+    if (b[1] == 4 && !spd) {
+      state.settings.flags &= ~feat::autopilot;
+      state.target = 0;
+      state.lastControl = esp_timer_get_time();
+      return 0;
+    }
     const bool keep =
         (state.settings.flags & (feat::keepRunning | feat::autopilot)) != 0;
-    if ((b[1] & 2) ||
-        ((state.settings.flags & feat::autopilot) && spd != 0)) {
+    if ((b[1] & 2) || ((state.settings.flags & feat::autopilot) && spd != 0)) {
       state.settings.flags &= ~feat::autopilot;
     }
     if (!state.command(spd, b[1], state.data.flags & 4, esp_timer_get_time(),
@@ -76,6 +120,11 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
     if (!xQueueSend(sounds, &s, 0))
       return BLE_ATT_ERR_INSUFFICIENT_RES;
   } else if (id == 5) {
+    // New clients preserve the live journey bit except on explicit start.
+    if (b[0] & 128)
+      b[0] = (b[0] & 15) | (state.settings.flags & feat::autopilot);
+    if (state.data.flags & 4)
+      b[0] &= ~feat::autopilot;
     state.settings = {uint8_t(b[0] & 0x1F),
                       uint8_t(b[1] ? std::clamp<int>(b[1], 20, 80) : 45), b[2],
                       b[3]};
@@ -84,6 +133,22 @@ static int accessValue(uint16_t, uint16_t, ble_gatt_access_ctxt *ctx,
       state.armed = true;
       state.lastControl = esp_timer_get_time();
     }
+  } else if (id == 7) {
+    Playlist next;
+    memcpy(&next, b, sizeof(next));
+    if (!next.valid(durations) || (state.data.flags & 4))
+      return BLE_ATT_ERR_UNLIKELY;
+    Sound start{6, next.ids[0], 255};
+    if (!xQueueSend(sounds, &start, 0))
+      return BLE_ATT_ERR_INSUFFICIENT_RES;
+    playlist = next;
+    state.settings.flags |= feat::jukebox;
+    jukeboxOn = true;
+  } else if (id == 9) {
+    Journey next{b[0], b[1], b[2], b[3]};
+    if (!next.valid())
+      return BLE_ATT_ERR_UNLIKELY;
+    journey = next;
   }
   return 0;
 }
@@ -148,14 +213,19 @@ void startBle() {
   ble_svc_gap_init();
   ble_svc_gatt_init();
   ble_svc_gap_device_name_set("XmasTrain");
-  static ble_gatt_chr_def chars[6]{};
+  static ble_gatt_chr_def chars[11]{};
   static ble_gatt_svc_def services[2]{};
   int flags[] = {BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP,
                  BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE,
                  BLE_GATT_CHR_F_WRITE,
                  BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
-                 BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE};
-  for (int i = 0; i < 5; i++) {
+                 BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE,
+                 BLE_GATT_CHR_F_READ,
+                 BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE,
+                 BLE_GATT_CHR_F_READ,
+                 BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE,
+                 BLE_GATT_CHR_F_READ};
+  for (int i = 0; i < 10; i++) {
     chars[i].uuid = &ids[i + 1].u;
     chars[i].access_cb = accessValue;
     chars[i].arg = (void *)intptr_t(i + 1);

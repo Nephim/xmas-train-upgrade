@@ -4,16 +4,43 @@
 #include <cstdint>
 
 // Autonomous Show Mode state machine (runs on ESP32-S3 at 50 Hz / 20 ms ticks).
-// Pure C++ with no hardware dependencies so native tests can verify it directly.
+// Pure C++ with no hardware dependencies so native tests can verify it
+// directly.
+struct Journey {
+  uint8_t preset = 0, minutes = 0, pause = 0, reverse = 0;
+  bool valid() const {
+    return preset <= 4 &&
+           (minutes == 0 || minutes == 15 || minutes == 30 || minutes == 60) &&
+           (!pause || (pause >= 5 && pause <= 60)) && reverse <= 1;
+  }
+};
+
 struct AutopilotAction {
   int targetSpeed = 0;
-  uint8_t sfxClip = 0;     // 0=none, 1=whistle, 2=bell
+  uint8_t sfxClip = 0;      // 0=none, 1=whistle, 2=bell
   bool ensureMusic = false; // start jukebox if music isn't already playing
 };
 
 struct Autopilot {
   enum class Phase { Off, Departing, Cruising, Stopping, StationPause };
   Phase phase = Phase::Off;
+  Journey options{};
+  int direction = 1;
+  int64_t deadline = 0;
+  int legDuration() {
+    switch (options.preset) {
+    case 1:
+      return randRange(20000, 30000);
+    case 2:
+      return randRange(40000, 60000);
+    case 3:
+      return randRange(15000, 25000);
+    case 4:
+      return 20000;
+    default:
+      return randRange(25000, 45000);
+    }
+  }
   int target = 0;
   int cruiseLegs = 0;
   int legsBeforeStop = 2;
@@ -35,7 +62,10 @@ struct Autopilot {
     target = 0;
   }
 
-  AutopilotAction start(int64_t nowMs, uint32_t seed) {
+  AutopilotAction start(int64_t nowMs, uint32_t seed, Journey config = {}) {
+    options = config;
+    direction = 1;
+    deadline = options.minutes ? nowMs + options.minutes * 60000 : 0;
     rng = seed ? seed : 0x20261224u;
     phase = Phase::Departing;
     target = 0;
@@ -49,10 +79,16 @@ struct Autopilot {
 
   AutopilotAction tick(int64_t nowMs, float currentSpeed, int baseSpeed,
                        int cap) {
-    AutopilotAction out{target, 0, false};
+    AutopilotAction out{0, 0, false};
     if (phase == Phase::Off)
       return out;
-    const int safeBase = std::clamp(baseSpeed, 25, std::min(cap, 65));
+    if (deadline && nowMs >= deadline) {
+      stop();
+      return out;
+    }
+    const int offset[] = {0, -12, -6, 12, 0};
+    const int safeBase = std::clamp(baseSpeed + offset[options.preset],
+                                    std::min(25, cap), std::min(cap, 70));
     const int gentle = std::clamp(safeBase - 15, 20, cap);
     const int brisk = std::clamp(safeBase + 15, safeBase, std::min(cap, 70));
 
@@ -63,7 +99,7 @@ struct Autopilot {
         phase = Phase::Cruising;
         target = safeBase;
         cruiseLegs = 1;
-        phaseEndMs = nowMs + randRange(25000, 45000);
+        phaseEndMs = nowMs + legDuration();
       }
       break;
 
@@ -81,13 +117,15 @@ struct Autopilot {
           out.sfxClip = 2; // arrival bell
         } else {
           ++cruiseLegs;
+          if (options.preset == 4)
+            out.sfxClip = 1;
           // Shift smoothly to a different gentle/cruise/brisk tier.
           const int tiers[3] = {gentle, safeBase, brisk};
           int pick = tiers[nextRand() % 3];
           if (pick == target)
             pick = (target == safeBase) ? gentle : safeBase;
           target = pick;
-          phaseEndMs = nowMs + randRange(25000, 45000);
+          phaseEndMs = nowMs + legDuration();
         }
       }
       break;
@@ -96,13 +134,16 @@ struct Autopilot {
       target = 0;
       if (std::abs(currentSpeed) < 0.5f) {
         phase = Phase::StationPause;
-        phaseEndMs = nowMs + randRange(6000, 10000);
+        phaseEndMs = nowMs + (options.pause ? options.pause * 1000
+                                            : randRange(6000, 10000));
       }
       break;
 
     case Phase::StationPause:
       target = 0;
       if (nowMs >= phaseEndMs) {
+        if (options.reverse)
+          direction *= -1;
         phase = Phase::Departing;
         cruiseLegs = 0;
         legsBeforeStop = randRange(2, 3);
@@ -116,7 +157,7 @@ struct Autopilot {
     case Phase::Off:
       break;
     }
-    out.targetSpeed = target;
+    out.targetSpeed = direction * std::min(target, cap);
     return out;
   }
 };

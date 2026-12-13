@@ -2,6 +2,8 @@
 
 A battery-powered Christmas train with an ESP32-S3, Bluetooth LE throttle, soundboard and live 3D locomotive. The controller communicates directly with the train. No cloud backend is required.
 
+See the [current behavior and BLE protocol](SPEC.md), [release checklist](docs/PLAN.md) and [hardware test history](STATUS.md).
+
 **Already assembled? Start with [the first-power checks and no-motion diagnostic](diagnostic/README.md).** Keep the battery and USB disconnected until the unpowered checks are complete. The original bulb is disconnected and D9 is unused.
 
 After the passive OFF → RUN → OFF check, use the [wired USB console](diagnostic/live/README.md) for voltage, driver wake, tone and short motor tests. Run `diagnostic\TrainUSB.cmd` on Windows. Keep the switch OFF during diagnostic updates. The verified pack can stay attached. Bluetooth is unused in both diagnostic builds.
@@ -12,14 +14,23 @@ For assembly see the [direct installation guide](docs/WIRING.md#installation-ord
 
 [Original train modifications](docs/mod.svg) · [Complete wiring](docs/complete.svg) · [Progress and handoff](STATUS.md) · [Specification and BLE packets](SPEC.md)
 
+## Testing Railway 2.0 locally
+
+Use the matching firmware and controller. [TrainProduction.cmd](TrainProduction.cmd) flashes the local firmware as described below. [TrainCab.cmd](TrainCab.cmd) serves the built controller on Windows at [localhost:5188](http://localhost:5188/). Leave its window open for the first load. The public Cloudflare link follows the published branch and can be an older version.
+
+1. With the wheels clear, connect and open Settings. Check for **Railway 2.0**, live battery readings and diagnostics. Verify the bell and STOP before trying motion.
+2. Select a route, timer and pause before enabling Autopilot. Try Coast during cruise. It should leave Autopilot and ramp down. Try STOP separately. Automatic reversal is optional and off by default.
+3. Open Queue, add tracks, reorder, name and save. Play queue sends the order to the train. Shuffle rearranges the draft. Repeat one, repeat list and play once apply when you press Play queue.
+4. To install, open the built controller in a supported browser and use its install menu. After the first successful load the cab and 3D assets can reopen offline. Bluetooth still needs device access. Close all cab windows and reopen to pick up a waiting update. For a phone use an HTTPS deployment of the same build.
+
 ## Firmware
 
 ### Already tested the assembled train on USB?
 
 1. Switch OFF, raise the wheels, attach the antenna and close TrainUSB. On the checked assembly the battery can stay connected for flashing.
 2. With the production build prepared on Windows, run [TrainProduction.cmd](TrainProduction.cmd) from the project root. Use the arrow keys (your XIAO port is pre-selected) and press `Enter` to flash the current local build including audio. Rebuild after source changes.
-3. Wait for **Flash complete**, unplug USB, then switch ON (the orange XIAO LED double-blinks when BLE is ready). Open [https://xmas-train-upgrade.pages.dev/](https://xmas-train-upgrade.pages.dev/) in Chrome and connect to **XmasTrain**. Verify the bell and STOP first.
-4. With wheels clear, test forward, reverse, soundboard, and Autopilot. Motor PWM runs at **100 Hz** (`160..800/1024` duty for `1–100%` throttle) so low throttle clears gearbox stiction smoothly. The lamp control affects the 3D model only.
+3. Wait for **Flash complete**, unplug USB, then switch ON (the orange XIAO LED double-blinks when BLE is ready). Open the matching local or deployed controller in Chrome and connect to **XmasTrain**. Verify the bell and STOP first.
+4. With wheels clear, test forward, reverse, soundboard, and Autopilot. Motor PWM runs at **100 Hz** (`166..800/1024` duty for `1–100%` throttle) so low throttle clears gearbox stiction smoothly. The lamp control affects the 3D model only.
 
 ### Fresh build or first installation
 
@@ -48,7 +59,11 @@ npm run dev
 
 Open the printed localhost address in Chrome. Connect to **XmasTrain** and wait for neutral. The live display shows the firmware's ramped drive command. There is no wheel encoder. Keep the tab visible and stay near the switch. The train accepts one unauthenticated BLE client. Anyone nearby can attempt to connect when it is available.
 
-**Coast to 0** follows the profile. **STOP** takes priority and removes drive when received. Mechanical momentum remains. Loss of commands triggers the firmware watchdog. Use the physical switch if the train does not respond.
+**Coast to 0** ends Autopilot and ramps down on Railway 2.0. With older Autopilot firmware the controller falls back to STOP. Manual music continues after STOP. Exiting Autopilot stops audio.
+
+Autopilot and Keep Running can both continue after disconnect. On reconnect the cab observes the train until you take control. The throttle starts at zero while Live Drive shows the train's reported drive. Use the physical switch for shutdown. After 15 minutes unattended, stopped and silent, cycle OFF for a few seconds then ON to wake the train.
+
+**STOP** takes priority and removes drive when received. Mechanical momentum remains. The firmware watchdog ramps down on lost commands unless Keep Running or Autopilot is active. Use the physical switch if the train does not respond.
 
 ## Cloudflare Pages
 

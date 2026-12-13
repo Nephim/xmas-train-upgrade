@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { telemetry, whistleBurst } from "../ble/trainClient";
+  import { day, telemetry, whistleBurst } from "../ble/trainClient";
   let canvas: HTMLCanvasElement;
   let failed = false;
   onMount(() => {
@@ -198,7 +198,9 @@
           }
           budget += dt * Math.abs(speed) * 10 + Math.abs(speed - previous) * 5;
           previous = speed;
-          const posAttr = snowGeo.getAttribute("position") as import("three").BufferAttribute;
+          const posAttr = snowGeo.getAttribute(
+            "position",
+          ) as import("three").BufferAttribute;
           for (let i = 0; i < flakeCount; i++) {
             let x = flakePos[i * 3] - dt * (0.3 + speed * 0.9);
             let y = flakePos[i * 3 + 1] - dt * flakeSpeed[i];
@@ -230,6 +232,10 @@
               p.puff.material.opacity = 0.8 - p.age * 0.55;
             }
           }
+          sun.intensity = $day ? 3.5 : 2.4;
+          snowPoints.visible = !window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
           renderer.render(scene, camera);
         });
         cleanup = () => {

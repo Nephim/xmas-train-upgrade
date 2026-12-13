@@ -56,3 +56,13 @@ void startBle();
 void notify();
 void audioTask(void *);
 void controlTask(void *);
+
+#include "autopilot.h"
+#include "library.h"
+inline Playlist playlist;
+inline Journey journey;
+inline uint8_t phase = 0;
+inline uint16_t phaseSeconds = 0, tripSeconds = 0;
+inline uint16_t durations[8]{};
+inline std::atomic<unsigned> underruns{0}, clipped{0}, elapsedSamples{0};
+[[noreturn]] void idleStandby();

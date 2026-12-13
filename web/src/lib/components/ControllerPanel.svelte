@@ -1,4 +1,21 @@
 <script lang="ts">
+  import Library from "./Library.svelte";
+  import { clock } from "../ble/protocol";
+  import {
+    firmwareVersion,
+    age,
+    day,
+    hasSettings,
+    extended,
+    journey,
+    configureTrip,
+    haptics,
+    historyData,
+    info,
+    observing,
+    hasSong,
+    catalog,
+  } from "../ble/trainClient";
   import TrainCanvas from "./TrainCanvas.svelte";
   import { presets } from "../ble/protocol";
   import {
@@ -25,7 +42,34 @@
     sound,
   } from "../ble/trainClient";
 
+  const phases = ["Idle", "Departing", "Cruising", "Stopping", "At station"];
+  function trip(i: number, n: number) {
+    const next = [...$journey];
+    next[i] = n;
+    configureTrip(next);
+  }
+  $: samples = $historyData.samples;
+  $: points = samples
+    .filter((_, i) => !(i % Math.ceil(samples.length / 150)))
+    .map(
+      (s, i, a) =>
+        (i * 300) / Math.max(1, a.length - 1) +
+        "," +
+        Math.min(58, Math.max(2, (4250 - s.mv) * 0.055)),
+    )
+    .join(" ");
   let settingsOpen = false;
+  let actions: HTMLDivElement;
+  let showStop = false;
+  import { onMount } from "svelte";
+  onMount(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => (showStop = entry.intersectionRatio < 0.9),
+      { threshold: 0.9 },
+    );
+    observer.observe(actions);
+    return () => observer.disconnect();
+  });
   $: online = $connectionState === "Connected";
   $: disabled = !online || $telemetry.fault || $telemetry.locked;
   $: audioDisabled = !online || $telemetry.fault;
@@ -37,9 +81,8 @@
         ? "mid"
         : "ok";
   $: battFill = online ? Math.max(0, Math.min(100, $telemetry.battery)) : 0;
-  $: activeSongId = online ? ($telemetry.song || $musicLoop) : 0;
-  $: activeSongName =
-    songs.find((s) => s.id === activeSongId)?.name ?? "";
+  $: activeSongId = online ? ($hasSong ? $telemetry.song : $musicLoop) : 0;
+  $: activeSongName = songs.find((s) => s.id === activeSongId)?.name ?? "";
 
   const read = (e: Event) =>
     Number((e.currentTarget as HTMLInputElement).value);
@@ -65,8 +108,9 @@
   ];
 
   function triggerSong(id: number) {
+    if (audioDisabled || ($extended && !$catalog[id - 4])) return;
     if ($repeatMode || $settings.jukebox) {
-      if ($musicLoop === id) sound(3, id);
+      if (activeSongId === id) sound(3, id);
       else sound(2, id);
     } else {
       sound(1, id);
@@ -74,7 +118,16 @@
   }
 
   function onKeydown(e: KeyboardEvent) {
-    if (!online) return;
+    if (!online || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.repeat && e.key.toLowerCase() === "a") return;
+    if (
+      e.code === "Space" &&
+      (e.target as HTMLElement)?.getAttribute("type") === "range"
+    ) {
+      e.preventDefault();
+      stop();
+      return;
+    }
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
     if (e.code === "Space") {
@@ -99,7 +152,13 @@
   }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window
+  onkeydown={onKeydown}
+  onclick={(e) => {
+    if ($haptics && (e.target as Element)?.closest("button"))
+      navigator.vibrate?.(12);
+  }}
+/>
 
 <header>
   <div class="brand">
@@ -137,7 +196,10 @@
       </svg>
       <span
         >{online
-          ? $telemetry.battery + "% · " + ($telemetry.mv / 1000).toFixed(2) + " V"
+          ? $telemetry.battery +
+            "% · " +
+            ($telemetry.mv / 1000).toFixed(2) +
+            " V"
           : "— %"}</span
       >
     </span>
@@ -167,7 +229,9 @@
         : $notice}</span
     >
     {#if !online && $connectionState !== "Connecting"}
-      <button class="btn mini primary" onclick={connect}>Reconnect</button>
+      <button class="btn mini primary" onclick={() => connect()}
+        >Reconnect</button
+      >
     {/if}
   </div>
 {/if}
@@ -183,9 +247,16 @@
     <div class="settings-grid">
       <div class="settings-col">
         <small>TRAIN &amp; AUDIO</small>
+        <label class="toggle"
+          ><input type="checkbox" bind:checked={$day} />Daylight</label
+        >
+        <label class="toggle"
+          ><input type="checkbox" bind:checked={$haptics} />Touch feedback</label
+        >
         <label class="toggle">
           <input
             type="checkbox"
+            disabled={online && !$hasSettings}
             checked={$settings.autoChug}
             onchange={(e) =>
               updateSettings({
@@ -197,6 +268,7 @@
         <label class="toggle">
           <input
             type="checkbox"
+            disabled={online && !$hasSettings}
             checked={$settings.departArrival}
             onchange={(e) =>
               updateSettings({
@@ -208,6 +280,7 @@
         <label class="toggle">
           <input
             type="checkbox"
+            disabled={online && !$hasSettings}
             checked={$settings.keepRunning}
             onchange={(e) =>
               updateSettings({
@@ -228,12 +301,58 @@
         <label
           >Autopilot cruise<input
             type="range"
+            disabled={online && !$hasSettings}
             min="25"
             max="70"
             value={$settings.autopilotSpeed}
             oninput={(e) => updateSettings({ autopilotSpeed: read(e) })}
-          /><span>{$settings.autopilotSpeed}%</span></label
+          /><span>{Math.min($profile.cap, $settings.autopilotSpeed)}%</span
+          ></label
         >
+        {#if $extended}
+          <small>JOURNEY · APPLIES AT DEPARTURE</small>
+          <label
+            >Route<select
+              disabled={$settings.autopilot}
+              value={$journey[0]}
+              onchange={(e) => trip(0, +e.currentTarget.value)}
+            >
+              {#each ["Classic", "Gentle", "Scenic", "Express", "Christmas show"] as name, i}<option
+                  value={i}>{name}</option
+                >{/each}</select
+            ></label
+          >
+          <label
+            >Timer<select
+              disabled={$settings.autopilot}
+              value={$journey[1]}
+              onchange={(e) => trip(1, +e.currentTarget.value)}
+            >
+              {#each [0, 15, 30, 60] as n}<option value={n}
+                  >{n ? n + " min" : "Unlimited"}</option
+                >{/each}</select
+            ></label
+          >
+          <label
+            >Station pause<select
+              disabled={$settings.autopilot}
+              value={$journey[2]}
+              onchange={(e) => trip(2, +e.currentTarget.value)}
+            >
+              {#each [0, 5, 10, 20, 30, 60] as n}<option value={n}
+                  >{n ? n + " s" : "6–10 s"}</option
+                >{/each}</select
+            ></label
+          >
+          <label class="toggle"
+            ><input
+              type="checkbox"
+              disabled={$settings.autopilot}
+              checked={!!$journey[3]}
+              onchange={(e) => trip(3, +e.currentTarget.checked)}
+            />Reverse after station stops</label
+          >
+        {/if}
         <button class="btn" aria-pressed={$lamp} {disabled} onclick={toggleLamp}
           >☼ Virtual 3D lamp</button
         >
@@ -270,16 +389,67 @@
             ><option value={2}>Heavy steam</option></select
           ></label
         >
+        {#if online}
+          <small>BATTERY · FILTERED VOLTAGE</small>
+          <svg viewBox="0 0 300 60" aria-label="Voltage history"
+            ><polyline
+              {points}
+              fill="none"
+              stroke="#85e5b3"
+              stroke-width="2"
+            /></svg
+          >
+          <p>
+            Connected {clock(
+              Math.floor(
+                (($historyData.samples.at(-1)?.time || 0) -
+                  $historyData.start) /
+                  1000,
+              ),
+            )} · {$telemetry.battery - (samples[0]?.pct ?? 0)} points · {$historyData.range() ||
+              "Estimating runtime"}
+          </p>
+          <small>DIAGNOSTICS · TELEMETRY {$age.toFixed(1)} s AGO</small>
+          {#if $info}<p>
+              {$firmwareVersion} · Protocol v{$info.version} · Uptime {clock(
+                $info.uptime,
+              )} · {$info.heap} KiB free · Reset code {$info.reset}
+            </p>
+            <p>
+              Audio · {$info.underruns} empty samples · {$info.clips} clipped samples
+            </p>{/if}
+        {/if}
       </div>
     </div>
   </section>
 {/if}
-
+{#if online}
+  <div class="connection-line">
+    <span
+      >{$observing
+        ? "Observing · Set throttle to take over. "
+        : ""}{$settings.autopilot || $settings.keepRunning
+        ? "Continues after disconnect"
+        : "Auto-stop on disconnect"}</span
+    >
+    {#if $historyData.low}<span>Low battery</span>{/if}
+    {#if $age > 1.6}<span>Delayed telemetry</span>{/if}
+    {#if showStop}<button class="btn stop floating" onclick={stop}
+        >■ STOP</button
+      >{/if}
+  </div>
+{/if}
 <div class="layout">
-  <section class="view">
+  <section class="view" class:day={$day}>
     <TrainCanvas />
     <div class="tag" class:live={online}>
-      ● &nbsp;{$settings.autopilot ? "Autopilot" : $connectionState}
+      ● &nbsp;{$settings.autopilot
+        ? $info
+          ? phases[$info.phase]
+          : "Autopilot"
+        : $connectionState}
+      {#if $settings.autopilot && $info?.next}
+        · {clock($info.next)}{/if}
     </div>
     <div class="meter">
       <small>LIVE DRIVE</small><strong
@@ -289,7 +459,7 @@
     <button
       class="btn autopilot-btn"
       aria-pressed={$settings.autopilot}
-      {disabled}
+      disabled={disabled || !$hasSettings}
       onclick={toggleAutopilot}
       >★ {$settings.autopilot ? "Autopilot ON" : "Autopilot"}</button
     >
@@ -314,14 +484,18 @@
     <div class="row">
       <small>REVERSE</small><small>0</small><small>FORWARD</small>
     </div>
+    {#if $settings.autopilot && $info?.left}<small
+        >Journey remaining {clock($info.left)}</small
+      >{/if}
     <div class="quick-speeds">
       <button class="btn" {disabled} onclick={() => stepThrottle(-5)}>−</button>
       <button class="btn" {disabled} onclick={() => throttle(25)}>Slow</button>
-      <button class="btn" {disabled} onclick={() => throttle(50)}>Cruise</button>
+      <button class="btn" {disabled} onclick={() => throttle(50)}>Cruise</button
+      >
       <button class="btn" {disabled} onclick={() => throttle(80)}>Fast</button>
       <button class="btn" {disabled} onclick={() => stepThrottle(5)}>+</button>
     </div>
-    <div class="actions">
+    <div class="actions" bind:this={actions}>
       <button class="btn" {disabled} onclick={() => throttle(0)}
         >Coast to 0</button
       >
@@ -371,7 +545,7 @@
             <button
               class="btn mini"
               aria-pressed={$settings.jukebox}
-              disabled={audioDisabled}
+              disabled={audioDisabled || !$hasSettings}
               onclick={() => updateSettings({ jukebox: !$settings.jukebox })}
               >♫ Jukebox</button
             >
@@ -387,16 +561,7 @@
             >
           </div>
         </div>
-        <div class="effects songs">
-          {#each songs as song}
-            <button
-              class="btn"
-              aria-pressed={activeSongId === song.id}
-              onclick={() => triggerSong(song.id)}
-              ><b>{song.icon}</b>{song.name}</button
-            >
-          {/each}
-        </div>
+        <Library {songs} active={activeSongId} choose={triggerSong} />
       </div>
 
       <label
@@ -418,7 +583,7 @@
     ? $telemetry.locked
       ? "Waiting for neutral…"
       : $settings.keepRunning || $settings.autopilot
-        ? "Keep-running active — safe to lock phone."
+        ? "Train continues without the phone."
         : "Auto-stop on tab close · Adjust in Settings."
     : "Switch on the train, then connect to XmasTrain."} &nbsp; · &nbsp;
   <a

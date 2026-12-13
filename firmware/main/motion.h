@@ -1,14 +1,8 @@
 #pragma once
-// Battery readings are already scaled back to pack mV. Drive has tighter limits.
+// Battery readings are already scaled back to pack mV. Drive has tighter
+// limits.
 inline bool supplyPresent(int mv) { return mv >= 3000 && mv <= 4300; }
 
-struct SwitchMonitor {
-  int absentTicks = 0;
-  bool off(int mv) {
-    absentTicks = supplyPresent(mv) ? 0 : absentTicks + 1;
-    return absentTicks >= 10;
-  }
-};
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -70,3 +64,42 @@ inline int duty(float speed) {
   // motor stiction instead of stalling and whining.
   return static_cast<int>(160.f + mag * 6.4f);
 }
+
+struct Supply {
+  float filtered, anchor;
+  int idle = 0, absent = 0, badCount = 0;
+  bool fault = false;
+  explicit Supply(int mv)
+      : filtered(supplyPresent(mv) ? mv : 3700), anchor(filtered) {}
+  bool sample(int raw, bool motor, bool playing) {
+    if (raw < 1500) {
+      if (++absent >= 3)
+        return true;
+    } else {
+      absent = 0;
+      if (!motor && !playing) {
+        if (idle < 10)
+          ++idle;
+        else {
+          filtered += .10f * (raw - filtered);
+          anchor = filtered;
+        }
+      } else {
+        idle = 0;
+        float comp = std::min(anchor, raw + (motor ? 90.f : 0.f) +
+                                          (playing ? 30.f : 0.f));
+        filtered += .004f * (comp - filtered);
+      }
+    }
+    if (filtered < (fault ? 3450.f : 3300.f) || (raw > 0 && raw < 2950) ||
+        raw > 4350) {
+      if (badCount < 30)
+        ++badCount;
+      fault = badCount >= 30;
+    } else {
+      badCount = 0;
+      fault = false;
+    }
+    return false;
+  }
+};

@@ -1,10 +1,16 @@
 # Handoff
 
+**2026-12-13 · Railway 2.0 local test build.** Application and LittleFS built with ESP-IDF 5.2.1, including four local MP3s and seven WAVs. Production flasher verification passed without opening a device. Native motion, supply, queue, fade and diagnostic tests passed, as did the simulated Python console, web unit tests, Svelte checks, production build and Chrome simulations including offline reload. [Acceptance checklist](docs/PLAN.md) and [local launch instructions](README.md#testing-railway-20-locally).
+
+No hardware was flashed and no website was published during this release build. Physical BLE timing, voltage sag, audio noise, reverse travel, idle wake and device-specific PWA behavior remain unverified. No dedicated battery test is planned. Earlier records below describe older builds.
+
+## Build history
+
 The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete circuit and direct installation checklist. Sources are docs/mod.svg, docs/complete.svg and docs/install.svg. The pin table is a mirrored solder-side reference. The builder can separate the motor lug from shared negative. The driver supply filtering is assumed onboard and remains unverified. See [docs/PLAN.md](docs/PLAN.md) for the planned next wave of firmware and web features.
 
 **2026-12-13 · Audio hardware-ISR upgrade, full-length MP3s, decoupled STOP & polish (`64ec364`).** Resolved `minimp3` stack overflow by raising `audioTask` stack to 24 KB; upgraded audio PWM to **10-bit `78.125 kHz`** (exact integer divider `1`) driven by a **16,000 Hz hardware GPTimer ISR**; restored 16-bit WAVs with fuller sustain/compression + 32 kbps mono full-length MP3s (`5.40 MB / 5.94 MB`). Confirmed remaining volume-independent audio floor is analog DRV8833/shared-rail noise. Refined idle-anchored battery estimator, decoupled motor STOP from music, stopped music when disabling Autopilot, added live `♫ Now Playing` + `⏭ Next` track (8-byte Telemetry), Autopilot cruise speed slider, one-tap Reconnect banner, and an interactive arrow-key CLI in `firmware/flash_production.py`.
 
-**2026-12-13 · Implemented Phases 1–4 of [docs/PLAN.md](docs/PLAN.md).** Firmware now includes the BLE `Settings` characteristic, load-compensated battery gauge (`+220 mV` motor / `+40 mV` audio IR estimate), keep-running-on-disconnect mode, 15-min unattended idle sleep, Auto-Chug, departure whistle & arrival bell, streaming `minimp3.h` MP3 playback (~13 KB static RAM) for full-length songs + 8-bit WAV SFX/songs, Jukebox auto-advance, and native ESP32-S3 Autopilot (`autopilot.h`). Web cab adds Settings drawer, Screen Wake Lock, `localStorage` prefs (never throttle), quick speed buttons + keyboard shortcuts, mobile-safe 2-column Soundboard, Autopilot button, and 3D falling snow + whistle steam bursts.
+**2026-12-13 · Implemented Phases 1–4 of the original roadmap.** Firmware now includes the BLE `Settings` characteristic, load-compensated battery gauge (`+220 mV` motor / `+40 mV` audio IR estimate), keep-running-on-disconnect mode, 15-min unattended idle sleep, Auto-Chug, departure whistle & arrival bell, streaming `minimp3.h` MP3 playback (~13 KB static RAM) for full-length songs + 8-bit WAV SFX/songs, Jukebox auto-advance, and native ESP32-S3 Autopilot (`autopilot.h`). Web cab adds Settings drawer, Screen Wake Lock, `localStorage` prefs (never throttle), quick speed buttons + keyboard shortcuts, mobile-safe 2-column Soundboard, Autopilot button, and 3D falling snow + whistle steam bursts.
 
 **2026-12-13 · Fixed silent WAV playback and switched motor to 100 Hz / 800/1024 peak duty.** `Voice::open()` in `firmware/main/audio_eng.cpp` checked `h[4] != 0x10001` instead of `h[4] != 16 || h[5] != 0x10001`, silently rejecting every WAV file. Motor PWM in `firmware/main/motor_ctrl.cpp` is now 100 Hz (10× longer ON pulses to reduce whine and overcome gearbox stiction) and `duty()` in `firmware/main/motion.h` peaks at 800/1024 (~78%). The web controller is deployed at https://xmas-train-upgrade.pages.dev/ and follows `main`.
 
@@ -23,7 +29,7 @@ The [three-page PDF](docs/bench-sheet.pdf) covers the original wires, complete c
 - Svelte diagnostics, production build and three protocol tests passed. Vite reports a large lazy-loaded Three.js chunk.
 - Chrome with a simulated BLE peripheral passed desktop rendering, mobile overflow, packet, telemetry and disconnect checks. The screenshot in docs is an offline browser capture.
 
-## Next session
+## Last recorded hardware handoff
 
 Production firmware (`64ec364`) is flashed and verified on real hardware with Cloudflare Pages live at `https://xmas-train-upgrade.pages.dev/`. Motor (`100 Hz`, `160..800/1024`), full-length streaming MP3s, 10-bit GPTimer audio, Autopilot, decoupled STOP, and orange `GPIO21` LED status patterns all work. Remaining physical checks before closing the shell: brief loaded track trial, thermal touch-check on the DRV8833 / motor / 25 Ω speaker resistor, and iPadOS Bluefy test if used.
 
@@ -47,7 +53,7 @@ The first instrumented beep showed 0000. In ESP-IDF 5.2.1, gpio_set_direction af
 
 ## Motor frequency
 
-The installed USB comparison diagnostic defaults to 1 kHz. At 460/1024 duty with wheels raised, the 1 kHz test started the wheels for 300 ms and a separate five-second run completed smoothly (minimum estimated VM 3926 mV). A comparison followed with the same duty and 300 ms requested per start. All five XIAO readings showed P000.
+The USB comparison diagnostic defaults to 1 kHz. At 460/1024 duty with wheels raised, the 1 kHz test started the wheels for 300 ms and a separate five-second run completed smoothly (minimum estimated VM 3926 mV). A comparison followed with the same duty and 300 ms requested per start. All five XIAO readings showed P000.
 
 | Frequency | Minimum estimated VM | Builder observation |
 |---|---|---|
@@ -64,11 +70,13 @@ Production now uses 100 Hz with an 800/1024 (~78%) peak duty limit and the fixed
 | Power | JST polarity, VM and D0 in both switch positions, VM decay, BLE wake time, charge LED and standby current |
 | Driver | Actual chip marking, STBY polarity, measured motor resistance, startup and loaded current, thermals |
 | Original bulb | Deferred. Leave D9 unused and loose conductors individually insulated. |
-| Sound | With 25 Ω in series on BO1, verify complementary 62.5 kHz outputs and idle low, listen for dropouts under BLE load, check resistor and speaker temperature |
-| Control | Test real phone pairing, STOP, disconnect, hidden tab, low battery with bench supply, reconnect and reversal |
+| Sound | With 25 Ω in series on BO1, verify complementary 78.125 kHz outputs and idle low, listen for dropouts under BLE load, check resistor and speaker temperature |
+| Control | Test real phone pairing, STOP, disconnect, hidden tab, simulated low battery in software, reconnect and reversal |
 | Finish | Check Chrome/Edge, Android and Bluefy separately. Photograph routing, secure and insulate the assembly, check battery clearance and retest after closing the shell. |
 
-## Engineering decisions
+## Historical design notes
+
+These earlier proposals include superseded duty and lamp plans. Production uses a peak of 800/1024 and leaves D9 unused.
 
 - For ideal unipolar rectangular pulses Vrms = Vpack × sqrt(duty). The proposed linear factor limits average voltage. Use a fixed ceiling below (3/4.2)² even with ADC error. Scope the actual inductive load and check stall current and heat before floor trials.
 - Reserve D2 (strapping) and D6 (UART TX). Use D8 for reverse and D9 for lamp on new wiring.

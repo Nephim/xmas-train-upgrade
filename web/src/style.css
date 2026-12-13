@@ -254,7 +254,9 @@ label.toggle input {
 label.toggle span {
   text-align: left;
   min-width: 0;
-  font: 14px system-ui, sans-serif;
+  font:
+    14px system-ui,
+    sans-serif;
 }
 .quick-speeds {
   display: grid;
@@ -450,4 +452,41 @@ a {
   .actions {
     margin-top: 10px;
   }
+}
+
+.day {
+  background: radial-gradient(ellipse at 60% 75%, #d1e5de, #5995ad 75%);
+}
+.connection-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  margin: 10px 0;
+  color: var(--gold);
+}
+.floating {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: 12px;
+  z-index: 5;
+  background: #b82933;
+  border-color: #ed757c;
+  color: white;
+  box-shadow: 0 3px 20px #0006;
+}
+main {
+  padding-bottom: 80px;
+}
+fieldset {
+  min-width: 0;
+}
+.settings-col select {
+  max-width: 65%;
+}
+
+.tracks {
+  margin-top: 10px;
 }

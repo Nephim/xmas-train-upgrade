@@ -4,6 +4,13 @@
 #include "pinout.h"
 #include "train.h"
 
+static RTC_DATA_ATTR bool waitForOff = false;
+
+[[noreturn]] void idleStandby() {
+  waitForOff = true;
+  returnToStandby();
+}
+
 // Reboot into the pre-BLE wait loop so no old command survives OFF.
 [[noreturn]] void returnToStandby() {
   gpio_set_level(pin::wake, 0);
@@ -27,7 +34,9 @@ extern "C" void app_main() {
       vTaskDelay(pdMS_TO_TICKS(3));
       mv = batteryMv();
     }
-    if (supplyPresent(mv))
+    if (mv < 1500)
+      waitForOff = false;
+    if (!waitForOff && supplyPresent(mv))
       break;
     // Stay awake for flashing when plugged into a USB host PC; light-sleep on
     // battery or dumb USB chargers to keep standby drain low.

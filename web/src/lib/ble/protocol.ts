@@ -5,6 +5,8 @@ export const ids = [
   "d8de624e-140f-4a22-8594-e2216b84a5f2",
   "a8985fda-51aa-4f19-a777-71cf52abba1e",
   "e9b2a104-6c3f-4d8a-9b12-3f7e5c8a1d40",
+  ...[6, 7, 8, 9].map((n) => "e9b2a10" + n + "-6c3f-4d8a-9b12-3f7e5c8a1d40"),
+  "e9b2a10a-6c3f-4d8a-9b12-3f7e5c8a1d40",
 ];
 export type Profile = {
   accel: number;
@@ -85,4 +87,38 @@ export function decode(d: DataView) {
     keepRunning: !!(flags & 64),
     song: d.byteLength >= 7 ? d.getUint8(6) : 0,
   };
+}
+
+export function decodeInfo(d: DataView) {
+  if (d.byteLength !== 20 || d.getUint8(0) !== 1)
+    throw Error("Unsupported train info");
+  const word = (i: number) => d.getUint16(i, true);
+  return {
+    version: d.getUint8(0),
+    phase: d.getUint8(1),
+    next: word(2),
+    left: word(4),
+    elapsed: word(6),
+    heap: word(8),
+    reset: word(10),
+    underruns: word(12),
+    clips: word(14),
+    uptime: d.getUint32(16, true),
+  };
+}
+export function queuePacket(ids: number[], mode: number) {
+  if (
+    !ids.length ||
+    ids.length > 8 ||
+    new Set(ids).size !== ids.length ||
+    ids.some((i) => !Number.isInteger(i) || i < 4 || i > 11) ||
+    ![0, 1, 2].includes(mode)
+  )
+    throw Error("Invalid playlist");
+  const packet = new Uint8Array(10);
+  packet.set([mode, ids.length, ...ids]);
+  return packet;
+}
+export function clock(seconds: number) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }

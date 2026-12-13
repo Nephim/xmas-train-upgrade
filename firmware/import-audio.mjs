@@ -1,7 +1,7 @@
 // Converts local MP3 files in firmware/audio-src/ into train-ready audio in
 // firmware/data/:
-//   - Short SFX (whistle): canonical 44-byte 16 kHz unsigned 8-bit mono WAV
-//   - Full-length songs: 40 kbps mono 16 kHz MP3 (stream-decoded by minimp3)
+//   - Short SFX (whistle): canonical 44-byte 16 kHz signed 16-bit mono WAV
+//   - Full-length songs: 32 kbps mono 16 kHz MP3 (stream-decoded by minimp3)
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -103,6 +103,6 @@ for (const s of specs) {
     verifyCanonicalWav(outPath);
   } else {
     const kb = (statSync(outPath).size / 1024).toFixed(0);
-    console.log(`OK  ${outPath} (${kb} KB, 40kbps 16kHz mono MP3)`);
+    console.log(`OK  ${outPath} (${kb} KB, 32kbps 16kHz mono MP3)`);
   }
 }

@@ -40,6 +40,14 @@ def verify_build() -> tuple[int, int]:
     expected = {"xmas_train.bin", "audio.bin", "bootloader.bin", "partition-table.bin"}
     if names != expected or not all(p.is_file() for p in files):
         sys.exit(f"{RED}Incomplete production build.{RESET} Rebuild firmware first.")
+    root = build.parent
+    inputs = [p for p in (root / "main").iterdir() if p.is_file()]
+    inputs += [root / "CMakeLists.txt", root / "partitions.csv", root / "sdkconfig.defaults"]
+    for image, sources in [("xmas_train.bin", inputs), ("audio.bin", (root / "data").iterdir())]:
+        built = (build / image).stat().st_mtime_ns
+        for source in sources:
+            if source.stat().st_mtime_ns > built:
+                sys.exit(f"{source.name} is newer than {image}. Run idf.py build before flashing.")
     res = subprocess.run(
         tool + ["image_info", "xmas_train.bin"],
         cwd=build,
