@@ -17,9 +17,9 @@ For assembly see the [direct installation guide](docs/WIRING.md#installation-ord
 ### Already tested the assembled train on USB?
 
 1. Switch OFF, raise the wheels, attach the antenna and close TrainUSB. On the checked assembly the battery can stay connected for flashing.
-2. With the production build prepared on Windows, run [TrainProduction.cmd](TrainProduction.cmd) from the project root. Enter the XIAO port and type `FLASH`. This writes the current local build including audio. Rebuild after source changes.
-3. Wait for **Flash complete**, unplug USB, then switch ON. Open the [web controller](#web-controller) in Chrome and connect to **XmasTrain**. Verify the bell and STOP first.
-4. With wheels clear, select **Instant** and set the speed limit to **92%**. Full forward at this limit ramps to 460/1024 duty, the setting tested on USB. Heavy Steam defaults to an 80% limit. Stop promptly if stalled. Check reverse and disconnect behavior before track use. The lamp control affects the 3D model only.
+2. With the production build prepared on Windows, run [TrainProduction.cmd](TrainProduction.cmd) from the project root. Use the arrow keys (your XIAO port is pre-selected) and press `Enter` to flash the current local build including audio. Rebuild after source changes.
+3. Wait for **Flash complete**, unplug USB, then switch ON (the orange XIAO LED double-blinks when BLE is ready). Open [https://xmas-train-upgrade.pages.dev/](https://xmas-train-upgrade.pages.dev/) in Chrome and connect to **XmasTrain**. Verify the bell and STOP first.
+4. With wheels clear, test forward, reverse, soundboard, and Autopilot. Motor PWM runs at **100 Hz** (`160..800/1024` duty for `1–100%` throttle) so low throttle clears gearbox stiction smoothly. The lamp control affects the 3D model only.
 
 ### Fresh build or first installation
 
@@ -34,7 +34,7 @@ idf.py -p COM7 flash monitor
 
 Replace COM7 with the actual USB serial port. A full flash writes the bootloader, partition table, program and LittleFS audio. If the board sleeps and the port disappears, hold BOOT, tap RESET and release BOOT to enter download mode. The [original switch](docs/WIRING.md#power-and-charging) feeds the D0 divider. Leave D10 empty. Earlier firmware that used D10 needs reflashing.
 
-The first build fetches joltwallet/littlefs. The audio partition uses the ESP-IDF 5.2 spiffs subtype and is mounted by label as LittleFS. The four WAVs are committed. Regenerate with `node generate.mjs` inside firmware. Replacements need the same filenames and canonical 44-byte PCM headers, 16 kHz mono, unsigned 8-bit or signed little-endian 16-bit. Build and flash again after changes.
+The first build fetches joltwallet/littlefs. The audio partition uses the ESP-IDF 5.2 spiffs subtype and is mounted by label as LittleFS. Synthesized 16 kHz 16-bit mono WAVs are generated with `node generate.mjs` inside `firmware/`. Local MP3s placed in `firmware/audio-src/` (gitignored) can be converted into full-length 32 kbps mono 16 kHz MP3s and a 16-bit steam whistle WAV with `node firmware/import-audio.mjs`. Build and flash again after changes.
 
 ## Web controller
 
@@ -52,11 +52,11 @@ Open the printed localhost address in Chrome. Connect to **XmasTrain** and wait 
 
 ## Cloudflare Pages
 
-Deployment instructions only. No Cloudflare site or credentials are provisioned.
+Live deployment: **[https://xmas-train-upgrade.pages.dev/](https://xmas-train-upgrade.pages.dev/)** (auto-deploys `web/` from `main`).
 
-1. In Cloudflare Pages connect the GitHub repository `Nephim/xmas-train-upgrade`. Select production branch `main`.
-2. Set root directory `web`, build command `npm run build`, output directory `dist` and environment variable `NODE_VERSION=24`. Use the static site option with no framework preset.
-3. Deploy when ready. Load the assigned HTTPS URL on the device near the train. A plain HTTP LAN IP generally cannot access Bluetooth. Confirm Connect opens the chooser, then check battery, lamp and STOP with wheels raised.
+1. Connected GitHub repository `Nephim/xmas-train-upgrade`, production branch `main`.
+2. Root directory `web`, build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=24`. Static site option with no framework preset.
+3. Load the HTTPS URL on a Web Bluetooth device near the train (a plain HTTP LAN IP generally cannot access Bluetooth).
 
 See [Cloudflare build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/) and [Web Bluetooth requirements](https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API). Target browsers are desktop Chrome/Edge, Android Chrome and Bluefy on iPadOS. Test each on real hardware before relying on it.
 

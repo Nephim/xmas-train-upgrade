@@ -139,20 +139,19 @@ Remember: `web/` auto-deploys to `https://xmas-train-upgrade.pages.dev/` from `m
 
 ---
 
-## 4. Phased Implementation Order
+## 4. Implementation Status (All 4 Phases Completed · Commit `64ec364`)
 
-1. **Phase 1 — Firmware Core & Settings GATT:**
-   - Load-compensated battery gauge + 3.30 V / 3.00 V 2 s cutoff (`motor_ctrl.cpp`).
-   - Settings BLE characteristic + `Telemetry.statusFlags` bits 4–6 (`ble_server.cpp`, `train.h`).
-   - `keepRunningOnDisconnect`, unattended 15-min idle sleep, `autoChug`, `departArrivalSfx` (`motion.h`, `motor_ctrl.cpp`).
-2. **Phase 2 — Streaming MP3 (`minimp3`), Full-Length Songs & Jukebox:**
-   - Add `minimp3.h` streaming decoder for `voices[1]` (~13 KB fixed static RAM), update `import-audio.mjs` to output full-length 40 kbps mono 16 kHz `.mp3`s for songs (keeping `whistle.wav` as 8-bit WAV), and switch `generate.mjs` to 8-bit WAVs.
-   - Add Jukebox auto-advance in `audio_eng.cpp` + update clip ID validation (`1..11`) in `ble_server.cpp`.
-3. **Phase 3 — Autopilot Engine:**
-   - Implement `firmware/main/autopilot.h`, wire into `motor_ctrl.cpp`, add unit tests in `firmware/tests/motion.cpp`.
-   - Build & verify with `idf.py build` + `flash_production.py --check`.
-4. **Phase 4 — Mobile-First Web UI, Wake Lock & 3D Snow:**
-   - Add Settings characteristic support, `localStorage`, and Screen Wake Lock in `trainClient.ts`.
-   - Build Settings drawer, throttle quick buttons (`− / Slow / Cruise / Fast / +`), mobile-safe 2-column Soundboard, keyboard shortcuts, and Autopilot toggle in `ControllerPanel.svelte` + `style.css`.
-   - Add falling snow & whistle steam bursts in `TrainCanvas.svelte`.
-   - Verify `npm test`, `npm run build`, and 375 px mobile layout, then commit & push to `main`.
+All phases below are implemented, built, and verified on real hardware:
+
+1. **Phase 1 — Firmware Core & Settings GATT (Done):**
+   - Idle-anchored + slow load-compensated battery estimator (`+90 mV` motor / `+30 mV` audio, 3 s debounced cutoff at `3.30 V` resting / `2.95 V` raw) in `motor_ctrl.cpp`.
+   - Settings BLE characteristic + 8-byte `Telemetry` (`statusFlags` bits 4–6 + live `song` clip ID at byte 6) in `ble_server.cpp` and `train.h`.
+   - `keepRunningOnDisconnect`, 15-min unattended idle sleep, `autoChug`, `departArrivalSfx`, and decoupled motor STOP vs. music.
+2. **Phase 2 — Streaming MP3 (`minimp3`), Full-Length Songs & Jukebox (Done):**
+   - `minimp3.h` streaming decoder for `voices[1]` (~13 KB fixed static RAM, 24 KB `audioTask` stack) + `import-audio.mjs` producing full-length 32 kbps mono 16 kHz `.mp3` songs (`banjomus`, `rudolf`, `driving`, `lastxmas`) and 16-bit steam `whistle.wav`.
+   - Synthesized songs kept at 16-bit PCM with fuller sustain + soft-clip compression (`generate.mjs`) to maximize SNR above the fixed DRV8833 analog floor.
+   - Upgraded audio output stage to **10-bit `78.125 kHz` exact-divider LEDC** driven by a **16,000 Hz hardware GPTimer ISR** (`< 1 µs` jitter), plus Jukebox auto-advance and `command 5` (`⏭ Next`).
+3. **Phase 3 — Autopilot Engine (Done):**
+   - Implemented `firmware/main/autopilot.h` (stops music when disabled) + unit tests in `firmware/tests/motion.cpp`.
+4. **Phase 4 — Mobile-First Web UI, Wake Lock & 3D Snow (Done):**
+   - Settings drawer (with Autopilot cruise speed slider `25–70%`), Screen Wake Lock, `localStorage` prefs (never throttle), quick speed buttons (`− / Slow / Cruise / Fast / +`), desktop keyboard shortcuts, mobile-safe 2-column Soundboard with separated SFX vs. Music (`↻ Loop`, `♫ Jukebox`, `⏭ Next`, `■ Stop`, live `♫ Now Playing`), one-tap Reconnect banner, falling 3D snow & whistle steam bursts, and interactive arrow-key CLI in `firmware/flash_production.py`.

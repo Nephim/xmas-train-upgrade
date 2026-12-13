@@ -7,10 +7,10 @@
 > * USB-C charging in OFF is required. The protected Japcell pack stays wired to BAT pads upstream of the original positive switch. The switch feeds VM and the D0 divider. OFF selects periodic light sleep before BLE startup. D10 is unused. Charge status uses the onboard red LED.
 >
 > * Reverse moves to D8/GPIO7. D9/GPIO8 is an optional low-current LED output only. Leave the stock bulb feed insulated until rated. D3 controls active-high enable (nSLEEP). Use 25 Ω in series with the speaker, rated for 1 W total.
-> * Motor PWM peaks at 500/1024 on a 4.2 V maximum pack. The original 3/V rule is an average voltage approximation and the RMS guarantee is withdrawn. ADC faults and low battery inhibit drive.
-> * App repeats control every 250 ms. Start with zero, including after STOP or timeout. STOP cuts drive on the next 20 ms tick. Disconnect or 800 ms of silence ramps down at 250 points/s. No active braking.
-> * Telemetry flag bits 2 and 3 mean battery inhibit and awaiting neutral. Clip IDs 1–4 are whistle, bell, chug, jingle. Every audio packet also sets volume. Rates are percentage points per second before curve scaling. Instant is the fastest linear preset (one second for 0–100).
-> * No persistent settings or user authentication. Use under supervision. Browser and hardware compatibility remain test targets.
+> * Motor PWM runs at **100 Hz** (`160..800/1024` for `1–100%` throttle, `0` when stopped) to clear gearbox stiction without 1 kHz whine. Battery voltage uses median-of-5 ADC bursts anchored to resting voltage when idle and slow load-compensated drift while driving; low battery inhibits drive after 3 s continuous fault.
+> * App repeats control every 250 ms. STOP cuts motor drive on the next 20 ms tick without stopping music. Disconnect or 800 ms of silence ramps down at 250 points/s unless `keepRunning` or `autopilot` is enabled in Settings. No active braking.
+> * Telemetry is **8 bytes** (backward-compatible with 6-byte decoders): `statusFlags` bits 2–6 mean battery inhibit, awaiting neutral, autopilot active, jukebox active, and keep-running active; byte 6 reports the live `song` clip ID (`0` or `4..11`). Clip IDs `1–3` are whistle, bell, chug; `4–7` are synthesized Christmas songs; `8–11` are full-length streaming MP3 songs (`minimp3.h`). Audio command `5` advances to the next track.
+> * User preferences (volume, profile, settings, Wake Lock) persist in browser `localStorage`; throttle is never stored or restored. Use under supervision.
 
 ## 1. Project Overview
 Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a **DRV8833** dual H-bridge driver, and a **1200mAh 1S LiPo** battery. Control the train over **Bluetooth Low Energy (BLE)** from a **Vite + TypeScript + Svelte + Skeleton UI** web app hosted on **Cloudflare Pages** (compatible with Android Chrome, Desktop Chrome/Edge, and iPadOS via the **Bluefy** WebBLE browser). The web app includes a **Three.js 3D Digital Twin** synchronized to live train telemetry.
@@ -50,17 +50,18 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
 * **Storage:** LittleFS partition in 8MB Flash for storing mono `16kHz` 8-bit or 16-bit PCM `.wav` audio clips
 
 ### Core & Task Allocation
-* **Core 0 — Real-Time Audio Engine (`audio_task`, high priority):**
-  * Streams active audio clips from LittleFS into a lightweight software mixer (up to 3 simultaneous channels: e.g., 1 speed-modulated chug loop + 2 one-shot SFX like whistle/bell/jingle).
-  * Applies master software volume (`0–100%`).
-  * Outputs complementary high-frequency PWM (`>= 62.5kHz` via LEDC) to `BIN1` / `BIN2`.
+* **Core 0 — Real-Time Audio Engine (`audio_task`, 24 KB stack, high priority):**
+  * Streams active WAV clips (chug + 2 one-shot SFX) and full-length 32 kbps mono 16 kHz MP3 songs (`minimp3.h`, ~13 KB fixed static RAM) from LittleFS into a 4-voice software mixer with Jukebox auto-advance.
+  * Applies master software volume (`0–100%`; `255` preserves current volume for firmware-triggered SFX).
+  * Outputs complementary **10-bit `78.125 kHz`** LEDC PWM (exact integer divider `1`) updated by a **16,000 Hz hardware GPTimer ISR** to `BIN1` / `BIN2`.
   * When all audio channels are silent, sets `BIN1` & `BIN2` LOW to prevent idle hiss.
 * **Core 1 — Control, Physics & BLE (`control_task` at 50Hz + NimBLE host):**
-  * **Physics Loop (20ms tick):** Smoothly interpolates `currentSpeed` (`-100.0` to `+100.0`) toward `targetSpeed` using the active acceleration profile (`accelRate`, `decelRate`, `curveType`).
-  * **3 V motor limit.** Read GPIO1 with an eight-sample moving average. Use 1 kHz LEDC on AIN1/AIN2 with a fixed maximum duty of 500/1024. The assembled train started at 1 kHz in the [bench comparison](STATUS.md#motor-frequency). Verify current and temperature with the shell open.
-  * **Driver Sleep (`STBY`):** Drives `GPIO4` HIGH whenever `|currentSpeed| > 0` OR any audio channel is active. Pulls `GPIO4` LOW after 500ms of full idle.
-  * **Dead-Man Switch:** On BLE disconnect, sets `targetSpeed = 0` so the train smoothly brakes to a stop.
-  * **Telemetry:** Broadcasts BLE Notifications at `5Hz` while moving (or `1Hz` when idle).
+  * **Physics Loop (20ms tick):** Smoothly interpolates `currentSpeed` (`-100.0` to `+100.0`) toward `targetSpeed` (or native ESP32-S3 **Autopilot** in `autopilot.h`) using the active acceleration profile (`accelRate`, `decelRate`, `curveType`).
+  * **Motor PWM:** 100 Hz LEDC on `AIN1`/`AIN2` mapping `1–100%` throttle to `160..800/1024` duty (`0` at stop).
+  * **Onboard Status LED (`GPIO21`, active-low):** Off in battery light-sleep; 2 s blip when OFF on PC USB (stays awake for flashing); double-blink while advertising BLE; solid ON when connected; fast blink on battery fault.
+  * **Driver Sleep (`STBY`) & Idle Auto-Sleep:** Drives `GPIO4` HIGH whenever `|currentSpeed| > 0` OR any audio channel is active; pulls LOW after 500 ms idle. Enters standby deep sleep after 15 min unattended idle without BLE.
+  * **Dead-Man Switch / Keep-Running:** On BLE disconnect, ramps to `0` unless `keepRunning` or `autopilot` is enabled in Settings.
+  * **Telemetry:** Broadcasts 8-byte BLE Notifications at `5Hz` while moving (or `1Hz` when idle).
 
 ---
 
@@ -76,8 +77,9 @@ Upgrade a 3V battery-powered toy train with a **Seeed Studio XIAO ESP32-S3**, a 
 | :--- | :--- | :--- | :--- |
 | **Control** | `beb5483e-36e1-4688-b7f5-ea07361b26a8` | `Write`, `Write No Resp` | **2 bytes:** `[int8 targetSpeed (-100..100), uint8 flags]`<br>`flags` bit 0: `headlightOn (0/1)`, bit 1: `emergencyStop (0/1)` |
 | **Profile** | `1c95d5e3-d8f7-413a-bf3d-7a2e5d7be87e` | `Read`, `Write` | **4 bytes:** `[uint8 accelRate (1..100), uint8 decelRate (1..100), uint8 curveType (0=Linear, 1=EaseInOut, 2=HeavySteam), uint8 maxSpeedCap (20..100)]` |
-| **Audio** | `d8de624e-140f-4a22-8594-e2216b84a5f2` | `Write` | **3 bytes:** `[uint8 command, uint8 clipId, uint8 volume (0..100)]`<br>`command`: `0=SetVolume`, `1=PlayOneShot`, `2=StartLoop`, `3=StopLoop`, `4=StopAll` |
-| **Telemetry** | `a8985fda-51aa-4f19-a777-71cf52abba1e` | `Read`, `Notify` | **6 bytes:** `[int8 currentSpeed (-100..100), uint8 batteryPct (0..100), uint16 batteryMv, uint8 headlightState (0..255), uint8 statusFlags]`<br>`statusFlags` bit 0: `isAudioPlaying`, bit 1: `stbyActive` |
+| **Audio** | `d8de624e-140f-4a22-8594-e2216b84a5f2` | `Write` | **3 bytes:** `[uint8 command, uint8 clipId, uint8 volume (0..100)]`<br>`command`: `0=SetVolume`, `1=PlayOneShot`, `2=StartLoop`, `3=StopLoop`, `4=StopAll`, `5=NextTrack` |
+| **Telemetry** | `a8985fda-51aa-4f19-a777-71cf52abba1e` | `Read`, `Notify` | **8 bytes:** `[int8 currentSpeed (-100..100), uint8 batteryPct (0..100), uint16 batteryMv, uint8 headlightState (0..255), uint8 statusFlags, uint8 activeSongId, uint8 reserved]`<br>`statusFlags`: bit 0 `isAudioPlaying`, bit 1 `stbyActive`, bit 2 `batteryFault`, bit 3 `awaitingNeutral`, bit 4 `autopilot`, bit 5 `jukebox`, bit 6 `keepRunning` |
+| **Settings** | `e9b2a104-6c3f-4d8a-9b12-3f7e5c8a1d40` | `Read`, `Write` | **4 bytes:** `[uint8 flags, uint8 autopilotSpeed (20..80), uint8 reserved0, uint8 reserved1]`<br>`flags`: bit 0 `keepRunning`, bit 1 `autoChug`, bit 2 `departArrival`, bit 3 `jukebox`, bit 4 `autopilot` |
 
 ---
 
